@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notstrom in der Muskelzelle</title>
+<meta name="claude:search" content="Ein Escape-Spiel für den Biologieunterricht der Oberstufe zur Glykolyse und zur Gesamtbilanz der Zellatmung. Teams lösen sieben Schleusen auf einer Karte durch eine Muskelzelle: Teilschritte ordnen, Begleitstoffe zuordnen, Bilanzen kürzen, eine Bilanztabelle füllen und den ATP-Tresor knacken. Dunkle Optik wie ein Fluoreszenzbild mit Cytoplasma in Türkis, Mitochondrium in Korallrot und ATP in Gold. Auch Escape Room, Breakout, Lernspiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@600;700&display=swap">
+<style>
+/* VOICE   Spiel für die Oberstufe: spannend erzählt, fachlich genau
+   IDEA    Notfall-Terminal einer Muskelzelle mit Lageplan und sieben Schleusen
+   PICTURE Karte der Zelle: Membran, Cytoplasma, Mitochondrium mit Cristae, Route mit Schleusen und Glukose-Marker
+   COLOUR  Fluoreszenzbild: Blauschwarz, Cytoplasma türkis, Mitochondrium koralle, ATP gold
+   TYPE    Chakra Petch (Titel, Codes) + Atkinson Hyperlegible (Text)
+   LAYOUT  Kopfleiste, Kartenband, darunter Funkspruch links und Rätsel rechts; Handy: gestapelt */
+:root{color-scheme:dark;--bg:#0a0f15;--pan:#111a23;--pan2:#18232e;--line:#2a3846;--ink:#eaf1f5;--mute:#a3b4c2;--cy:#38d3aa;--mi:#ff6b4a;--atp:#ffd23f;--bad:#ff6b85;--nad:#7cc4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}
+h2{font-size:clamp(25px,3vw,32px);letter-spacing:-.01em}
+h3{font-size:19px}
+p{margin:0 0 .8em}
+sub,sup{font-size:.7em;line-height:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--atp);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px max(4vw,16px);background:#0d151d;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font:700 20px/1.1 "Chakra Petch",sans-serif}
+#lamp{flex:none;width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 4px rgba(255,107,133,.22)}
+#lamp.safe{background:var(--cy);box-shadow:0 0 0 4px rgba(56,211,170,.22)}
+.stat{display:flex;align-items:baseline;gap:6px;font-size:14px;color:var(--mute)}
+.stat b{font:700 18px "Chakra Petch",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#sTeam{display:inline-block;max-width:16ch;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.map{position:relative;height:clamp(150px,21vw,240px);background:#0a1118;border-bottom:1px solid var(--line)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map text{font:600 13px "Chakra Petch",sans-serif}
+.map .nt{font-size:15px;font-weight:700}
+.map .lbl{fill:#a3b4c2;paint-order:stroke;stroke:#0a1118;stroke-width:4px;stroke-linejoin:round}
+.map .can{cursor:pointer}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{transform:scale(.85);opacity:1}to{transform:scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+main{max-width:1240px;margin:0 auto;padding:clamp(22px,3vw,40px) max(4vw,16px) 64px}
+.brief{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{font-size:19px}
+.diag{margin:18px 0 20px;padding:12px 18px;background:#05090d;border:1px solid var(--line);border-radius:12px;font-family:"Chakra Petch",sans-serif}
+.diag div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.diag div:last-child{border:0}
+.diag dt{color:var(--mute)}
+.diag dd{margin:0;font-weight:700}
+.r{color:var(--bad)}
+.g{color:var(--cy)}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.5vw,28px)}
+.rules{padding-left:1.1em;margin:0 0 18px}
+.rules li{margin-bottom:6px}
+label{display:block;font-weight:700;margin-bottom:6px}
+#team{width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#05090d;font-size:17px;margin-bottom:14px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border:0;border-radius:10px;background:var(--atp);color:#1d1600;font:700 17px "Chakra Petch",sans-serif;text-align:center}
+.go.big{width:100%;min-height:54px;font-size:19px}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.ghost{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:15px}
+.ghost:hover{border-color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.st{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(22px,3.5vw,44px);align-items:start}
+@media(min-width:861px){.side{position:sticky;top:16px}}
+@media(max-width:860px){.st,.brief{grid-template-columns:minmax(0,1fr)}}
+.where{display:flex;align-items:center;gap:8px;color:var(--mute);margin-top:-4px}
+.zd{width:10px;height:10px;border-radius:50%;background:var(--cy)}
+.zd.m{background:var(--mi)}
+.zd.x{background:var(--atp)}
+.radio,.dat,.hints{border-radius:14px;padding:16px 18px;margin-top:16px}
+.radio{background:#0e1f1c;border:1px solid rgba(56,211,170,.3)}
+.radio h3,.dat h3,.hints h3{font-size:16px;margin-bottom:6px}
+.radio h3{color:var(--cy)}
+.radio p{margin:0}
+.dat{background:#1a170b;border:1px solid rgba(255,210,63,.35)}
+.dat h3{color:var(--atp)}
+.dat p{margin:0;line-height:1.75}
+.hints{border:1px dashed var(--line)}
+.hint{background:rgba(124,196,255,.08);border:1px solid rgba(124,196,255,.3);border-radius:10px;padding:10px 12px;font-size:16px}
+.mute{color:var(--mute);margin:0}
+.part{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px);margin-bottom:18px}
+.part.ok{border-color:rgba(56,211,170,.55)}
+.part h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tag{font:700 13px "Atkinson Hyperlegible",sans-serif;color:#05211a;background:var(--cy);border-radius:999px;padding:2px 10px}
+.task{color:var(--mute)}
+.fb{margin:14px 0 0;font-weight:700}
+.fb.yes{color:var(--cy)}
+.fb.no{color:var(--bad)}
+.q{border:0;margin:0 0 16px;padding:0}
+.q legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);line-height:1.4}
+.opt.on{border-color:var(--atp);background:rgba(255,210,63,.12)}
+.opt.good{border-color:var(--cy);background:rgba(56,211,170,.14)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.good){opacity:.45}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);line-height:1.45;font-size:16px}
+.card:disabled{cursor:default}
+.bd{width:34px;height:34px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:700 17px "Chakra Petch",sans-serif}
+.card.on{border-color:var(--atp)}
+.card.on .bd{border:0;background:var(--atp);color:#1d1600}
+.card.good{border-color:var(--cy)}
+.card.good .bd{border:0;background:var(--cy);color:#05211a}
+.pal{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 12px;background:var(--pan)}
+.tok{display:grid;gap:1px;text-align:left;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);min-height:44px}
+.tok b{font-size:16px}
+.tok small{font-size:13px;color:var(--mute)}
+.tok.on{border-color:var(--atp);background:rgba(255,210,63,.14);box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+.mol{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:9px 14px;border-radius:10px;background:#0f2a24;border:1px solid rgba(56,211,170,.35)}
+.mol span{font-family:"Chakra Petch",sans-serif;color:var(--cy)}
+.arr{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;margin-left:24px;padding:10px 8px 16px 18px;border-left:3px dashed #3d4c59;border-radius:0 10px 10px 0}
+.arr[role=button]{cursor:pointer}
+.arr[role=button]:hover{background:rgba(255,255,255,.035)}
+.arr::after{content:"";position:absolute;left:-9.5px;bottom:-1px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid #3d4c59}
+.arr.good{border-left-style:solid;border-left-color:var(--cy)}
+.arr.good::after{border-top-color:var(--cy)}
+.arr.bad{border-left-color:var(--bad)}
+.arr.bad::after{border-top-color:var(--bad)}
+.an{font:700 15px "Chakra Petch",sans-serif;color:var(--atp)}
+.al{color:var(--mute);font-size:15px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 12px;border-radius:999px;background:var(--pan2);border:1px solid var(--line);font-size:15px}
+.chip[data-act]{cursor:pointer}
+.empty{font-size:14px;color:var(--mute);font-style:italic}
+.lock{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:8px 0}
+.wheel{display:grid;justify-items:center;align-content:start;gap:6px;width:112px}
+.wb{width:64px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font-size:15px}
+.digit{display:grid;place-items:center;width:64px;height:70px;border-radius:12px;background:#05090d;border:1px solid var(--line);font:700 44px "Chakra Petch",sans-serif;color:var(--atp)}
+.digit.good{color:var(--cy);border-color:var(--cy)}
+.wl{font-size:14px;color:var(--mute);text-align:center;line-height:1.3}
+.phr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:8px 14px;border:0;background:transparent;font-size:15px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--atp);color:#1d1600;font-weight:700}
+.seg button:disabled{cursor:default}
+.konto{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.kc{text-align:center}
+.kp,.kn{height:56px;display:flex;justify-content:center}
+.kp{align-items:flex-end;border-bottom:2px solid var(--mute)}
+.kn{align-items:flex-start}
+.kp span{width:70%;background:var(--atp);border-radius:4px 4px 0 0}
+.kn span{width:70%;background:var(--mi);border-radius:0 0 4px 4px}
+.kc small{display:block;font-size:13px;color:var(--mute);line-height:1.3;margin-top:4px}
+.kc small b{color:var(--ink);font-family:"Chakra Petch",sans-serif}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;font-size:18px}
+.term{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--pan2);border:1px solid var(--line);white-space:nowrap}
+.term.zero{opacity:.45}
+.term.zero .tn{text-decoration:line-through}
+.plus{color:var(--mute);font-weight:700}
+.to{font-size:24px;padding:0 4px;color:var(--atp);font-weight:700}
+.cf{font:700 21px "Chakra Petch",sans-serif;color:var(--atp)}
+.stp{display:inline-flex;align-items:center;gap:2px}
+.stp button{width:40px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0c141b;font-size:20px;line-height:1}
+.stp output{min-width:1.4em;text-align:center;font:700 21px "Chakra Petch",sans-serif;color:var(--atp)}
+.cfi{width:3em;height:44px;text-align:center;border-radius:8px;border:1px solid var(--line);background:#05090d;font:700 19px "Chakra Petch",sans-serif;color:var(--atp)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.scroll{overflow-x:auto}
+.bt{border-collapse:collapse;width:100%}
+.bt th,.bt td{padding:6px;text-align:center}
+.bt thead th{font-size:15px;color:var(--mute)}
+.bt tbody th{text-align:left;font-size:16px}
+.bt tr.tot th,.bt tr.tot td{border-top:2px solid var(--mute)}
+.tin{width:3.2em;height:44px;text-align:center;border-radius:8px;border:1px solid var(--line);background:#05090d;font:700 19px "Chakra Petch",sans-serif;color:var(--ink)}
+.tin.good{border-color:var(--cy);color:var(--cy)}
+.tin.bad{border-color:var(--bad);color:var(--bad)}
+.tv{font:700 19px "Chakra Petch",sans-serif;color:var(--cy)}
+.safe{display:grid;justify-content:center;gap:12px;padding:6px 0}
+.disp{min-width:210px;padding:8px 16px;text-align:center;border-radius:12px;background:#05090d;border:1px solid var(--line);font:700 46px/1.1 "Chakra Petch",sans-serif;color:var(--atp);letter-spacing:.08em}
+.disp.good{color:var(--cy);border-color:var(--cy)}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
+.pad button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);font:700 22px "Chakra Petch",sans-serif}
+.pad .okk{background:var(--atp);color:#1d1600;border:0}
+.pipe{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.pipe li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.pipe li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pan2);border:1px solid var(--line);font:700 16px "Chakra Petch",sans-serif;color:var(--atp)}
+.pipe select{width:100%;height:46px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font-size:16px}
+.pipe li.good span{color:var(--cy)}
+.atpg{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0 14px}
+.grp{display:flex;flex-wrap:wrap;gap:5px}
+.u{display:block;flex:none;width:18px;height:18px;border-radius:5px}
+.ua{background:var(--atp)}
+.uf{background:var(--mi)}
+.un{background:var(--nad)}
+.leg{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.leg li{display:flex;align-items:center;gap:10px}
+.leg b{font:700 19px "Chakra Petch",sans-serif;min-width:2ch;text-align:right}
+.open{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 20px;border-radius:16px;background:rgba(56,211,170,.12);border:1px solid var(--cy)}
+.open p{margin:0}
+.finhead{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.finhead>div:first-child{flex:1 1 420px}
+.score{display:flex;gap:12px;flex-wrap:wrap}
+.score div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:grid}
+.score span{font-size:14px;color:var(--mute)}
+.score b{font:700 clamp(28px,4vw,40px)/1.1 "Chakra Petch",sans-serif;color:var(--atp);font-variant-numeric:tabular-nums}
+.sumt{width:100%;border-collapse:collapse;font-size:16px}
+.sumt th,.sumt td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sumt thead th{color:var(--mute);font-size:14px}
+.eqbig{font:700 clamp(19px,2.4vw,24px) "Chakra Petch",sans-serif;margin:18px 0 0}
+.tl{position:fixed;inset:0;z-index:50;overflow:auto;background:rgba(5,8,11,.97);padding:clamp(18px,4vw,48px) max(4vw,16px)}
+.tl[hidden]{display:none}
+.tlin{max-width:900px;margin:0 auto}
+.tlh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sols{padding:0;list-style:none;display:grid;gap:10px}
+.sols li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sols li>div{flex:1 1 380px}
+.sols p{margin:4px 0 0;color:var(--mute);font-size:16px}
+code{font-family:ui-monospace,Menlo,monospace;color:var(--atp);overflow-wrap:anywhere}
+@media(max-width:600px){
+.bt th,.bt td{padding:4px 2px}
+.bt tbody th{font-size:14px}
+.tin{width:2.6em}
+.pipe li{grid-template-columns:34px minmax(0,1fr)}
+.pipe li>:last-child{grid-column:2}
+.stack thead{display:none}
+.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}
+.stack td,.stack th{border:0;padding:3px 0}
+.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span id="lamp" aria-hidden="true"></span>Notstrom in der Muskelzelle</div>
+  <div class="stat">Team <b id="sTeam">–</b></div>
+  <div class="stat">Schleusen <b id="sProg">0/7</b></div>
+  <div class="stat">Zeit <b id="sTime">--:--</b></div>
+  <div class="stat">Tipps <b id="sHint">0</b></div>
+</header>
+<div class="map" id="map"><svg id="mapSvg" role="img" aria-label="Karte der Muskelzelle: sieben Schleusen von der Zellmembran durch das Cytoplasma in das Mitochondrium bis zum Ausgang"></svg></div>
+<main id="main"><p>Das Spiel wird geladen …</p></main>
+<div class="tl" id="tl" hidden></div>
+<script>
+{
+const KEY='notstrom-glykolyse-v1',PEN=120;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=s=>String(s).replace(/<sup>\+<\/sup>/g,'+').replace(/&shy;/g,'').replace(/<[^>]+>/g,'');
+const C6='C<sub>6</sub>',C3='C<sub>3</sub>',NADp='NAD<sup>+</sup>',NADH='NADH+H<sup>+</sup>',H2O='H<sub>2</sub>O',CO2='CO<sub>2</sub>',FADH2='FADH<sub>2</sub>',PI='P<sub>i</sub>',O2='O<sub>2</sub>';
+
+const ST=[null,
+{t:'Glukose an Bord',z:'Zellmembran',zc:'',
+ radio:'Ein Glukosemolekül ist gerade über ein Transportprotein durch die Zellmembran gekommen. Bevor das System die erste Schleuse öffnet, will es wissen, ob ihr den Weg kennt.',
+ parts:[{k:'a',type:'mc',h:'Sicherheitsabfrage',task:'Beantwortet alle drei Fragen. Das System verrät euch nur, wie viele Antworten stimmen.',
+  qs:[
+   {id:'q11',q:'Wo findet die Glykolyse statt?',o:['In der Mitochondrienmatrix','Im Cytoplasma','An der inneren Mitochondrienmembran','Im Intermembranraum'],a:1},
+   {id:'q12',q:'Was passiert in der Glykolyse mit dem Kohlenstoffgerüst der Glukose?',o:[`Ein ${C6}-Körper wird zu drei C<sub>2</sub>-Körpern (Acetyl-CoA).`,`Ein ${C6}-Körper wird vollständig zu 6 ${CO2} abgebaut.`,`Ein ${C6}-Körper wird zu zwei ${C3}-Körpern (Pyruvat).`,`Ein ${C6}-Körper wird zu einem C<sub>4</sub>- und einem C<sub>2</sub>-Körper.`],a:2},
+   {id:'q13',q:'Welchen Stoff braucht die Glykolyse <em>nicht</em>?',o:['Sauerstoff',NADp,'ADP','Glukose'],a:0}],
+  ok:'Alle drei richtig. Schleuse 1 ist entriegelt.'}],
+ hints:['Glykolyse heißt „Zuckerspaltung“. Dafür braucht die Zelle noch keine Mitochondrien.','Sauerstoff wird erst ganz am Ende verbraucht: an Komplex IV der Atmungskette.'],
+ sol:'Cytoplasma. Ein C6-Körper wird zu zwei C3-Körpern (Pyruvat). Sauerstoff wird nicht gebraucht.'},
+
+{t:'Die Reaktionskette',z:'Cytoplasma',zc:'',
+ radio:'Im Cytoplasma liegt das Protokoll der Glykolyse. Der Alarm hat die Seiten durcheinandergewirbelt. Ordnet die sechs Teilschritte. Das System verrät euch nur, wie viele Schritte schon an der richtigen Stelle stehen.',
+ parts:[{k:'a',type:'order',h:'Teilschritte ordnen',task:'Tippt die Karten in der Reihenfolge an, in der die Schritte ablaufen. Nochmal tippen nimmt eine Karte wieder heraus.',
+  cards:[
+   {id:'A',t:'Glukose wird durch Übertragung einer Phosphatgruppe von ATP aktiviert. Phosphorylierte Glukose kann die Zelle nicht mehr verlassen.'},
+   {id:'B',t:`Der aktivierte ${C6}-Körper wird ein zweites Mal aktiviert: Wieder wird eine Phosphatgruppe von ATP übertragen. Es entsteht ein sehr reaktionsfreudiger ${C6}-Körper. Enzym: Phosphofructokinase (PFK).`},
+   {id:'C',t:`Der ${C6}-Körper wird in zwei ${C3}-Körper gespalten. Alle folgenden Schritte laufen daher doppelt ab.`},
+   {id:'D',t:`Das entstandene Aldehyd wird unter Verbrauch von Wasser zu einer Säure umgewandelt. Dabei werden zwei Wasserstoffatome auf ${NADp} übertragen. Die frei werdende Energie reicht, um aus ADP und einer freien Phosphatgruppe ATP zu bilden.`},
+   {id:'E',t:`Von der Säure (${C3}-Körper) wird Wasser abgespalten. Es entsteht PEP.`},
+   {id:'F',t:'In einer exergonischen Reaktion wird vom PEP eine Phosphatgruppe abgespalten. Es entsteht Brenztraubensäure (Pyruvat). Mit der frei werdenden Energie wird aus ADP ATP gebildet.'}],
+  show:['D','A','F','C','E','B'],sol:['A','B','C','D','E','F'],ok:'Reihenfolge korrekt. Schleuse 2 ist entriegelt.'}],
+ hints:['Bevor die Glukose gespalten werden kann, wird sie zweimal mit einer Phosphatgruppe aktiviert.',`Die Stoffe der Reihe nach: Glukose → ${C6}–P → P–${C6}–P → Aldehyd → Säure → PEP → Brenztraubensäure.`],
+ sol:'Aktivierung (ATP) → zweite Aktivierung (PFK) → Spaltung in zwei C3-Körper → Aldehyd zu Säure (NAD+, ATP) → Wasserabspaltung zu PEP → PEP zu Brenztraubensäure (ATP).'},
+
+{t:'Molekül-Buchhaltung',z:'Cytoplasma',zc:'',
+ radio:'Die Reaktionskette steht. Doch dem Protokoll fehlen die Begleitstoffe: alles, was neben dem Kohlenstoffgerüst verbraucht wird oder entsteht. Erst wenn die Buchhaltung stimmt, gibt das System das Zahlenschloss frei.',
+ parts:[
+  {k:'a',type:'slots',h:'Begleitstoffe zuordnen',task:'Wählt einen Begleitstoff und tippt dann auf jeden Reaktionspfeil, an dem er beteiligt ist. Ein Pfeil kann mehrere Begleitstoffe haben oder gar keinen. Tippt ihr einen gesetzten Begleitstoff an, verschwindet er wieder.',
+   tokens:[
+    {id:'atpin',h:'ATP → ADP',d:'ATP wird verbraucht'},
+    {id:'atppi',h:`ADP + ${PI} → ATP`,d:'ATP aus freiem Phosphat'},
+    {id:'atp',h:'ADP → ATP',d:'ohne freies Phosphat'},
+    {id:'nad',h:`${NADp} → ${NADH}`,d:'Wasserstoff wird übertragen'},
+    {id:'wp',h:`+ ${H2O}`,d:'Wasser wird verbraucht'},
+    {id:'wm',h:`− ${H2O}`,d:'Wasser wird abgespalten'},
+    {id:'x2',h:'× 2',d:'läuft doppelt ab'}],
+   chain:[
+    {m:'Glukose',c:C6},
+    {m:'Glukose-6-phosphat',c:`${C6}–P`},
+    {m:'Fructose-1,6-bisphosphat',c:`P–${C6}–P`},
+    {m:'PGA (Phosphoglycerinaldehyd)',c:`${C3}–P, Aldehyd`},
+    {m:'PGS (Phosphoglycerinsäure)',c:`${C3}–P, Säure`},
+    {m:'PEP (Phosphoenolpyruvat)',c:`${C3}–P`},
+    {m:'Pyruvat (Brenztraubensäure)',c:C3}],
+   steps:[
+    {n:1,t:'Aktivierung',sol:['atpin']},
+    {n:2,t:'zweite Aktivierung (PFK)',sol:['atpin']},
+    {n:3,t:'Spaltung',sol:[]},
+    {n:4,t:'Aldehyd → Säure',sol:['wp','nad','atppi','x2']},
+    {n:5,t:'Säure → PEP',sol:['wm','x2']},
+    {n:6,t:'PEP → Pyruvat',sol:['atp','x2']}],
+   ok:'Die Buchhaltung stimmt. Das Zahlenschloss ist freigegeben.'},
+  {k:'b',type:'lock',h:'Zahlenschloss',task:'Stellt den Code ein. Gezählt wird pro Glukosemolekül.',
+   labels:['ATP verbraucht','ATP gebildet',`${NADH} gebildet`,'Pyruvat entstanden'],sol:[2,4,2,2],
+   msgs:{'2211':`Fast. Was gilt nach der Spaltung in zwei ${C3}-Körper für alle folgenden Schritte?`,'2212':'ATP und NADH+H<sup>+</sup>: Denkt an das „× 2“ ab Schritt 4.','2221':'Zählt noch einmal, wie viele Pyruvat am Ende entstehen und wie oft die Schritte 4 bis 6 ablaufen.','2222':'ATP gebildet: Es gibt zwei Schritte, in denen ATP entsteht, und beide laufen doppelt ab.'},
+   ok:'Klick. Schleuse 3 ist entriegelt.'}],
+ hints:[`Die Spaltung (Schritt 3) braucht keinen Begleitstoff. Schritt 4 braucht drei: Wasser wird verbraucht, ${NADp} wird reduziert, und ATP entsteht aus ADP und freiem Phosphat.`,'Im letzten Schritt bringt das PEP seine Phosphatgruppe selbst mit. Ab Schritt 4 läuft alles doppelt, und das gilt auch für den Code.'],
+ sol:'1: ATP → ADP. 2: ATP → ADP. 3: nichts. 4: + H2O, NAD+ → NADH+H+, ADP + Pi → ATP, × 2. 5: − H2O, × 2. 6: ADP → ATP, × 2. Code 2-4-2-2.'},
+
+{t:'Investieren und kassieren',z:'Cytoplasma',zc:'',
+ radio:'Die Zellleitung zweifelt: Warum steckt die Zelle erst ATP in die Glykolyse, wenn ihr das ATP doch gerade ausgeht? Rechnet ihr vor, dass sich das lohnt.',
+ data:'<b>Amortisation:</b> Das Geld, das man für eine Anschaffung ausgegeben hat, kommt durch Gewinne wieder herein.',
+ parts:[
+  {k:'a',type:'ph',h:'Zwei Phasen',task:'Ordnet jeden Teilschritt der Vorbereitungsphase (Investition) oder der Amortisierungsphase (Gewinn) zu.',
+   rows:['1 Aktivierung','2 zweite Aktivierung (PFK)',`3 Spaltung in zwei ${C3}-Körper`,'4 Aldehyd → Säure','5 Säure → PEP','6 PEP → Pyruvat'],
+   opts:['Vorbereitung','Amortisierung'],sol:[0,0,0,1,1,1],ok:'Richtig zugeordnet.'},
+  {k:'b',type:'mc',h:'Herkunft des Phosphats',
+   qs:[{id:'q41',q:'Im letzten Schritt entsteht ATP, ohne dass freies Phosphat gebraucht wird. Woher stammt die Phosphatgruppe ursprünglich?',o:[`Sie wird als freies Phosphat (${PI}) aus dem Cytoplasma aufgenommen.`,'Sie stammt vom PEP. Dorthin kam sie bei den Aktivierungen am Anfang, ursprünglich also von ATP.',`Sie stammt vom ${NADH}.`,'Sie entsteht bei der Wasserabspaltung in Schritt 5.'],a:1}],
+   ok:'Genau: Die Phosphatgruppe aus der Investition wird zurückgegeben.'},
+  {k:'c',type:'coef',mode:'step',max:6,h:'Bilanz der Glykolyse',task:'Das System hat die Begleitstoffe aller sechs Schritte zusammengezählt. Kürzt diese Bilanz: Was auf beiden Seiten steht, wird verrechnet. Ganz weggekürzte Stoffe stellt ihr auf 0.',
+   l:[{h:'Glukose',sol:1,fixed:1},{h:NADp,sol:2,init:2},{h:'ADP',sol:2,init:4},{h:PI,sol:2,init:2},{h:'ATP',sol:0,init:2},{h:H2O,sol:0,init:2}],
+   r:[{h:'Pyruvat',sol:2,init:2},{h:NADH,sol:2,init:2},{h:'ATP',sol:2,init:4},{h:'ADP',sol:0,init:2},{h:H2O,sol:0,init:2}],
+   ok:'Bilanz gekürzt. Schleuse 4 ist entriegelt.'}],
+ hints:[`Die Vorbereitungsphase endet, sobald aus dem ${C6}-Körper zwei ${C3}-Körper geworden sind. Zur Phosphat-Frage: Wann hat das Molekül vorher Phosphatgruppen bekommen?`,'Kürzen: Links stehen 2 ATP, rechts 4 ATP. Netto bleiben rechts 2 ATP übrig. Genauso verrechnet ihr ADP. Wasser steht links und rechts gleich oft und fällt ganz weg.'],
+ sol:'Schritte 1–3 Vorbereitung, 4–6 Amortisierung. Das Phosphat stammt vom PEP, ursprünglich von ATP (Aktivierungen). Glukose + 2 NAD+ + 2 ADP + 2 Pi → 2 Pyruvat + 2 NADH+H+ + 2 ATP.'},
+
+{t:'Alles mal zwei',z:'Mitochondrienmatrix',zc:'m',
+ radio:'Das Pyruvat ist ins Mitochondrium gelangt. Das Matrix-Terminal kennt die Einzelbilanzen aus der letzten Stunde, aber nur pro Pyruvat bzw. pro Acetyl-CoA. Für die Gesamtbilanz braucht es die Werte pro Glukosemolekül.',
+ data:`<b>Oxidative Decarboxylierung</b> (pro Pyruvat)<br>Pyruvat + ${NADp} + CoA → Acetyl-CoA + ${NADH} + ${CO2}<br><b>Citratzyklus</b> (pro Acetyl-CoA)<br>Acetyl-CoA + 3 ${NADp} + FAD + ADP + ${PI} + 2 ${H2O} → CoA + 3 ${NADH} + ${FADH2} + ATP + 2 ${CO2}`,
+ parts:[
+  {k:'a',type:'tab',h:'Bilanz pro Glukose',task:'Tragt ein, wie viele Moleküle pro Glukose entstehen. Leere Felder zählen als 0.',
+   rows:['Glykolyse','Oxidative Decarb&shy;oxylierung','Citratzyklus','Summe'],cols:['ATP',NADH,FADH2,CO2],
+   sol:[[2,2,0,0],[0,2,0,2],[2,6,2,4],[4,10,2,6]],half:{1:'0,1,0,1',2:'1,3,1,2'},ok:'Die Tabelle stimmt.'},
+  {k:'b',type:'mc',h:'C-Körper-Check',
+   qs:[{id:'q51',q:'Die Glukose hatte 6 C-Atome. Wo sind sie nach dem Citratzyklus geblieben?',o:['In den 4 ATP-Molekülen',`In 6 ${CO2}-Molekülen, die die Zelle verlassen`,`In den 10 ${NADH}`,'Im Oxalacetat, das sich in der Matrix anhäuft'],a:1}],
+   ok:`Richtig: 6 C-Atome, 6 ${CO2}. Schleuse 5 ist entriegelt.`}],
+ hints:['Aus einer Glukose entstehen zwei Pyruvat. Oxidative Decarboxylierung und Citratzyklus laufen pro Glukose also zweimal ab.',`Kontrolle über die C-Atome: Die Glukose hat 6, und die Glykolyse setzt noch kein ${CO2} frei. Die ${CO2}-Spalte muss zusammen 6 ergeben.`],
+ sol:'ATP / NADH+H+ / FADH2 / CO2 pro Glukose: Glykolyse 2/2/0/0, oxidative Decarboxylierung 0/2/0/2, Citratzyklus 2/6/2/4, Summe 4/10/2/6. Die C-Atome stecken in 6 CO2.'},
+
+{t:'Der ATP-Tresor',z:'Innere Mitochondrienmembran',zc:'m',
+ radio:`In der Matrix stapeln sich die Elektronencarrier: 10 ${NADH} und 2 ${FADH2} pro Glukose. Jetzt ist die Atmungskette an der inneren Membran dran. Der Tresor an der ATP-Synthase öffnet sich nur mit der richtigen ATP-Ausbeute.`,
+ data:`<b>Umrechnung</b> (Werte nach Bioskop, in anderen Büchern teils anders)<br>1 ${NADH} → 3 ATP<br>1 ${FADH2} → 2 ATP`,
+ parts:[
+  {k:'a',type:'mc',h:'Warum weniger?',
+   qs:[{id:'q61',q:`Warum liefert ein ${FADH2} weniger ATP als ein ${NADH}?`,o:[`${FADH2} transportiert nur ein Elektron, ${NADH} dagegen zwei.`,`${FADH2} gibt seine Elektronen erst an Komplex II ab. Komplex II pumpt keine Protonen, also gelangen weniger H<sup>+</sup> in den Intermembranraum.`,`${FADH2} entsteht im Cytoplasma und muss erst ins Mitochondrium gelangen.`,`${FADH2} wird direkt von der ATP-Synthase gespalten.`],a:1}],
+   ok:'Richtig. Der Tresor fährt hoch.'},
+  {k:'b',type:'key',h:'Tresorcode',task:'Gebt ein, wie viele ATP insgesamt aus einem Glukosemolekül entstehen, über alle vier Teilschritte.',sol:'38',
+   msgs:{'34':'Fast. Das ist nur das ATP aus der Atmungskette. Es fehlt das ATP, das direkt in Glykolyse und Citratzyklus entsteht.','30':`Das ist nur das ATP aus ${NADH}. Es fehlen ${FADH2} und das direkt gebildete ATP.`,'36':'36 steht in manchen Büchern. Rechnet hier mit den Werten auf der Datenkarte.','32':'So rechnen manche neueren Bücher. Nehmt hier die Werte auf der Datenkarte.','19':'Das ist die Ausbeute für ein Pyruvat, also eine halbe Glukose. Ab der Spaltung läuft alles doppelt.','4':'Das ist nur das direkt gebildete ATP. Die Atmungskette fehlt noch.'},
+   ok:'Tresor offen: 38 ATP pro Glukose. Schleuse 6 ist entriegelt.'}],
+ hints:[`${FADH2} gibt seine Elektronen nicht an Komplex I, sondern an Komplex II ab. Pumpt Komplex II Protonen?`,'Rechnung: 10 × 3 ATP + 2 × 2 ATP + das ATP, das direkt in Glykolyse und Citratzyklus entsteht.'],
+ sol:'Komplex II pumpt keine Protonen. 10 × 3 + 2 × 2 + 4 = 38 ATP.'},
+
+{t:'Die Gesamtbilanz',z:'Ausgang',zc:'x',
+ radio:'Letzte Schleuse. Das System stellt die Gesamtbilanz auf, bevor es den Ausgang freigibt. Achtung: Ihr habt die Zellatmung von hinten nach vorne kennengelernt. Das System will sie in der richtigen Reihenfolge.',
+ data:`Pro ${NADH} bzw. ${FADH2} wird an Komplex IV ein halbes ${O2}-Molekül zu Wasser reduziert.`,
+ parts:[
+  {k:'a',type:'pipe',h:'Reihenfolge und Ort',task:'Wählt für jede Stufe den Teilschritt und den Ort, an dem er abläuft.',
+   procs:['Atmungskette','Citratzyklus','Glykolyse','Oxidative Decarboxylierung'],places:['Cytoplasma','Mitochondrienmatrix','Innere Mitochondrienmembran'],
+   sol:[[2,0],[3,1],[1,1],[0,2]],ok:'Reihenfolge und Orte stimmen.'},
+  {k:'b',type:'coef',mode:'inp',h:'Summengleichung der Zellatmung',task:'Ergänzt die fehlenden Zahlen pro Glukosemolekül.',
+   l:[{h:`${C6}H<sub>12</sub>O<sub>6</sub>`,sol:1,fixed:1},{h:O2,sol:6}],r:[{h:CO2,sol:6},{h:H2O,sol:6,fixed:1},{h:'ATP',sol:38}],
+   ok:'Die Gleichung ist vollständig.'},
+  {k:'c',type:'mc',h:'Letzte Frage',
+   qs:[{id:'q71',q:'Nur 4 der 38 ATP entstehen direkt beim Abbau der Glukose. Worin steckt der größte Teil der Energie, bevor er die Atmungskette erreicht?',o:[`Im ${CO2}, das bei den Decarboxylierungen frei wird`,`In den Reduktionsäquivalenten ${NADH} und ${FADH2}`,'Im Pyruvat, das in der Atmungskette gespalten wird','Im Sauerstoff, der an Komplex IV gebunden wird'],a:1}],
+   ok:'Richtig. Der Ausgang ist frei!'}],
+ hints:['Ihr habt die Zellatmung von hinten gelernt. Jetzt beginnt ihr vorne: bei der Glukose im Cytoplasma.',`Pro Glukose gibt es 12 Reduktionsäquivalente (10 ${NADH} + 2 ${FADH2}). Jedes braucht ein halbes ${O2}.`],
+ sol:'Glykolyse (Cytoplasma) → oxidative Decarboxylierung (Matrix) → Citratzyklus (Matrix) → Atmungskette (innere Mitochondrienmembran). C6H12O6 + 6 O2 → 6 CO2 + 6 H2O, 38 ATP. Die Energie steckt in NADH+H+ und FADH2.'}
+];
+
+const SUM=[
+ ['Glykolyse','Cytoplasma',`Glukose + 2 ${NADp} + 2 ADP + 2 ${PI} → 2 Pyruvat + 2 ${NADH} + 2 ATP`],
+ ['Oxidative Decarboxylierung (2×)','Mitochondrienmatrix',`2 Pyruvat + 2 ${NADp} + 2 CoA → 2 Acetyl-CoA + 2 ${NADH} + 2 ${CO2}`],
+ ['Citratzyklus (2×)','Mitochondrienmatrix',`2 Acetyl-CoA + 6 ${NADp} + 2 FAD + 2 ADP + 2 ${PI} + 4 ${H2O} → 2 CoA + 6 ${NADH} + 2 ${FADH2} + 2 ATP + 4 ${CO2}`],
+ ['Atmungskette','Innere Mitochondrienmembran',`10 ${NADH} → 30 ATP und 2 ${FADH2} → 4 ATP; dabei werden 6 ${O2} zu Wasser reduziert`]];
+
+const fresh=()=>({v:1,team:'',startedAt:0,finishedAt:0,view:0,done:{},hints:{},pen:0,sel:{},ord:{},sl:{},slOk:{},lock:{},ph:{},coef:{},tab:{},tabOk:{},key:{},pipe:{},fb:{},tool:''});
+let S=fresh(),scrollId=null,armed=false;
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===1)return Object.assign(fresh(),d)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const stDone=n=>ST[n].parts.every(p=>S.done[n+p.k]);
+const maxOpen=()=>{for(let n=1;n<=7;n++)if(!stDone(n))return n;return 8};
+const findPart=key=>ST[+key[0]].parts.find(p=>key[0]+p.k===key);
+const hintCount=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
+const elapsed=()=>S.startedAt?Math.max(0,((S.finishedAt||Date.now())-S.startedAt)/1000)+S.pen:0;
+const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const btn=(l,key,dis)=>`<button class="go" data-act="check" data-p="${key}"${dis?' disabled':''}>${l}</button>`;
+
+/* ---------- Rätsel-Bausteine ---------- */
+function pMC(p,key,d){
+ return p.qs.map(q=>`<fieldset class="q"><legend>${q.q}</legend><div class="opts">${q.o.map((t,i)=>{const on=d?i===q.a:S.sel[q.id]===i;return `<button class="opt${on?(d?' good':' on'):''}"${d?' disabled':''} data-act="pick" data-p="${key}" data-q="${q.id}" data-i="${i}" aria-pressed="${on}">${t}</button>`}).join('')}</div></fieldset>`).join('')+(d?'':btn('Antworten prüfen',key));
+}
+function pOrder(p,key,d){
+ const ord=d?p.sol:(S.ord[key]||[]),list=d?p.sol:p.show;
+ return `<div class="cards">${list.map(id=>{const c=p.cards.find(x=>x.id===id),i=ord.indexOf(id);return `<button class="card${d?' good':i>=0?' on':''}"${d?' disabled':''} data-act="ord" data-p="${key}" data-id="${id}"><span class="bd">${i>=0?i+1:''}</span><span>${c.t}</span></button>`}).join('')}</div>`+(d?'':`<div class="row">${btn('Reihenfolge prüfen',key,ord.length<list.length)}<button class="ghost" data-act="ord-reset" data-p="${key}">Alle zurücknehmen</button></div>`);
+}
+function pSlots(p,key,d){
+ const sl=d?Object.fromEntries(p.steps.map(s=>[s.n,s.sol])):(S.sl[key]||{}),ok=S.slOk[key]||{};
+ let h=d?'':`<div class="pal" role="toolbar" aria-label="Begleitstoffe">${p.tokens.map(t=>`<button class="tok${S.tool===t.id?' on':''}" data-act="tool" data-id="${t.id}" aria-pressed="${S.tool===t.id}"><b>${t.h}</b><small>${t.d}</small></button>`).join('')}</div>`;
+ h+='<div class="chain">';
+ p.chain.forEach((m,i)=>{
+  h+=`<div class="mol"><b>${m.m}</b><span>${m.c}</span></div>`;
+  const s=p.steps[i];if(!s)return;
+  const have=sl[s.n]||[],st=d||ok[s.n]===true?' good':ok[s.n]===false?' bad':'';
+  const chips=have.length?have.map(id=>{const t=p.tokens.find(x=>x.id===id);return `<span class="chip"${d?'':` data-act="slot-rm" data-p="${key}" data-n="${s.n}" data-id="${id}"`}>${t.h}</span>`}).join(''):`<span class="empty">${d?'kein Begleitstoff':'antippen, um den gewählten Begleitstoff zu setzen'}</span>`;
+  h+=`<div class="arr${st}"${d?'':` role="button" tabindex="0" data-act="slot" data-p="${key}" data-n="${s.n}" aria-label="Reaktionspfeil ${s.n}"`}><span class="an">${s.n}</span><span class="al">${s.t}</span><span class="chips">${chips}</span></div>`;
+ });
+ return h+'</div>'+(d?'':`<div class="row">${btn('Buchhaltung prüfen',key)}</div>`);
+}
+function pLock(p,key,d){
+ const v=d?p.sol:(S.lock[key]||p.sol.map(()=>0));
+ return `<div class="lock">${p.labels.map((l,i)=>`<div class="wheel"><button class="wb"${d?' disabled':''} data-act="lk" data-p="${key}" data-i="${i}" data-d="1" aria-label="Ziffer ${i+1} erhöhen">▲</button><output class="digit${d?' good':''}">${v[i]}</output><button class="wb"${d?' disabled':''} data-act="lk" data-p="${key}" data-i="${i}" data-d="-1" aria-label="Ziffer ${i+1} verringern">▼</button><span class="wl">${l}</span></div>`).join('')}</div>`+(d?'':`<div class="row">${btn('Schloss öffnen',key)}</div>`);
+}
+function konto(){
+ const v=[0,-1,-2,-2,0,0,2],lb=['Start','nach 1','nach 2','nach 3','nach 4','nach 5','nach 6'];
+ return `<div class="konto" role="img" aria-label="ATP-Konto pro Glukose: nach Schritt 2 minus 2, nach Schritt 4 wieder 0, nach Schritt 6 plus 2">${v.map((x,i)=>`<div class="kc"><div class="kp">${x>0?`<span style="height:${x*50}%"></span>`:''}</div><div class="kn">${x<0?`<span style="height:${-x*50}%"></span>`:''}</div><small><b>${x>0?'+'+x:x<0?'−'+(-x):'0'}</b><br>${lb[i]}</small></div>`).join('')}</div><p class="note">ATP-Konto pro Glukose: Erst werden 2 ATP investiert, dann 4 ATP gewonnen. Netto bleiben 2 ATP.</p>`;
+}
+function pPh(p,key,d){
+ const v=d?p.sol:(S.ph[key]||[]);
+ return `<div>${p.rows.map((r,i)=>`<div class="phr"><span>${r}</span><div class="seg" role="group" aria-label="Phase für Schritt ${i+1}">${p.opts.map((o,j)=>`<button class="${v[i]===j?'on':''}"${d?' disabled':''} data-act="ph" data-p="${key}" data-r="${i}" data-v="${j}" aria-pressed="${v[i]===j}">${o}</button>`).join('')}</div></div>`).join('')}</div>`+(d?konto():`<div class="row">${btn('Zuordnung prüfen',key)}</div>`);
+}
+function coefState(p,key){
+ if(!S.coef[key]){const f=x=>x.fixed?x.sol:(x.init??(p.mode==='step'?0:''));S.coef[key]={l:p.l.map(f),r:p.r.map(f)}}
+ return S.coef[key];
+}
+function pCoef(p,key,d){
+ const st=coefState(p,key);
+ const side=sd=>p[sd].map((t,i)=>({t,i})).filter(o=>!(d&&o.t.sol===0)).map(({t,i})=>{
+  const v=st[sd][i];let c;
+  if(t.fixed||d)c=t.sol===1?'':`<span class="cf">${t.sol}</span>`;
+  else if(p.mode==='step')c=`<span class="stp"><button data-act="cf" data-p="${key}" data-s="${sd}" data-i="${i}" data-d="-1" aria-label="weniger">−</button><output>${v}</output><button data-act="cf" data-p="${key}" data-s="${sd}" data-i="${i}" data-d="1" aria-label="mehr">+</button></span>`;
+  else c=`<input class="cfi" id="cf-${key}-${sd}-${i}" data-in="cf" data-p="${key}" data-s="${sd}" data-i="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${esc(v)}" aria-label="Koeffizient vor ${plain(t.h)}">`;
+  const z=!d&&!t.fixed&&p.mode==='step'&&+v===0;
+  return `<span class="term${z?' zero':''}">${c}<span class="tn">${t.h}</span></span>`;
+ }).join('<span class="plus">+</span>');
+ return `<div class="eq">${side('l')}<span class="to">→</span>${side('r')}</div>`+(d?'':`<div class="row">${btn('Bilanz prüfen',key)}</div>`);
+}
+function pTab(p,key,d){
+ const v=S.tab[key]||{},ok=S.tabOk[key]||{};
+ return `<div class="scroll"><table class="bt"><thead><tr><th>pro Glukose</th>${p.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${p.rows.map((r,i)=>`<tr${i===p.rows.length-1?' class="tot"':''}><th scope="row">${r}</th>${p.cols.map((c,j)=>{const k=i+'-'+j;if(d)return `<td><span class="tv">${p.sol[i][j]}</span></td>`;const st=ok[k]===true?' good':ok[k]===false?' bad':'';return `<td><input class="tin${st}" id="tb-${key}-${k}" data-in="tb" data-p="${key}" data-k="${k}" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${esc(v[k]??'')}" aria-label="${plain(r)}: ${plain(c)}"></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`+(d?'':`<div class="row">${btn('Tabelle prüfen',key)}</div>`);
+}
+function atpGrid(){
+ const g=[['direkt in Glykolyse und Citratzyklus',4,'ua'],[`Atmungskette, aus 2 ${FADH2}`,4,'uf'],[`Atmungskette, aus 10 ${NADH}`,30,'un']];
+ return `<div class="atpg" role="img" aria-label="38 ATP: 4 direkt, 4 aus FADH2, 30 aus NADH+H+">${g.map(([,c,k])=>`<span class="grp">${'<i class="u '+k+'"></i>'.repeat(c)}</span>`).join('')}</div><ul class="leg">${g.map(([l,c,k])=>`<li><i class="u ${k}"></i><b>${c}</b><span>${l}</span></li>`).join('')}</ul>`;
+}
+function pKey(p,key,d){
+ const v=d?p.sol:(S.key[key]||'');
+ return `<div class="safe"><div class="disp${d?' good':''}" aria-live="polite">${v?esc(v):'– –'}</div>${d?'':`<div class="pad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(k=>`<button data-act="key" data-p="${key}" data-k="${k}"${k==='OK'?' class="okk"':''}${k==='C'?' aria-label="Löschen"':''}>${k}</button>`).join('')}</div>`}</div>`+(d?atpGrid():'');
+}
+function pPipe(p,key,d){
+ const v=S.pipe[key]||p.sol.map(()=>['','']);
+ return `<ol class="pipe">${p.sol.map((s,i)=>d?`<li class="good"><b>${p.procs[s[0]]}</b><span>${p.places[s[1]]}</span></li>`:`<li><select id="pp-${key}-${i}-0" data-in="pp" data-p="${key}" data-i="${i}" data-j="0" aria-label="Stufe ${i+1}: Teilschritt"><option value="">Teilschritt wählen</option>${p.procs.map((x,j)=>`<option value="${j}"${String(v[i][0])===String(j)?' selected':''}>${x}</option>`).join('')}</select><select id="pp-${key}-${i}-1" data-in="pp" data-p="${key}" data-i="${i}" data-j="1" aria-label="Stufe ${i+1}: Ort"><option value="">Ort wählen</option>${p.places.map((x,j)=>`<option value="${j}"${String(v[i][1])===String(j)?' selected':''}>${x}</option>`).join('')}</select></li>`).join('')}</ol>`+(d?'':`<div class="row">${btn('Prüfen',key)}</div>`);
+}
+const UI={mc:pMC,order:pOrder,slots:pSlots,lock:pLock,ph:pPh,coef:pCoef,tab:pTab,key:pKey,pipe:pPipe};
+
+/* ---------- Prüfen ---------- */
+function fb(key,ok,t){S.fb[key]={ok,t}}
+function win(key,p){
+ S.done[key]=true;fb(key,true,p.ok);
+ const n=+key[0],ps=ST[n].parts,i=ps.findIndex(x=>n+x.k===key);
+ scrollId=i<ps.length-1?'p-'+n+ps[i+1].k:'open-'+n;
+ if(maxOpen()===8&&!S.finishedAt)S.finishedAt=Date.now();
+}
+const CHK={
+ mc(p,key){if(p.qs.some(q=>S.sel[q.id]==null))return fb(key,false,'Beantwortet zuerst alle Fragen.');const r=p.qs.filter(q=>S.sel[q.id]===q.a).length;if(r===p.qs.length)return win(key,p);fb(key,false,p.qs.length>1?`${r} von ${p.qs.length} Antworten stimmen. Die Schleuse bleibt zu.`:'Das stimmt nicht. Die Schleuse bleibt zu.')},
+ order(p,key){const o=S.ord[key]||[];if(o.length<p.sol.length)return fb(key,false,'Ordnet zuerst alle Karten.');const r=o.filter((id,i)=>p.sol[i]===id).length;if(r===p.sol.length)return win(key,p);fb(key,false,`${r} von ${p.sol.length} Schritten stehen an der richtigen Stelle.`)},
+ slots(p,key){const sl=S.sl[key]||{},ok={};let r=0;for(const s of p.steps){ok[s.n]=(sl[s.n]||[]).slice().sort().join()===s.sol.slice().sort().join();if(ok[s.n])r++}S.slOk[key]=ok;if(r===p.steps.length){S.tool='';return win(key,p)}fb(key,false,`${r} von ${p.steps.length} Pfeilen sind vollständig richtig. Grün markierte Pfeile könnt ihr so lassen.`)},
+ lock(p,key){const c=(S.lock[key]||p.sol.map(()=>0)).join('');if(c===p.sol.join(''))return win(key,p);fb(key,false,p.msgs[c]||'Das Schloss bleibt zu.')},
+ ph(p,key){const v=S.ph[key]||[];if(p.sol.some((_,i)=>v[i]==null))return fb(key,false,'Ordnet zuerst alle Schritte zu.');const r=p.sol.filter((s,i)=>v[i]===s).length;if(r===p.sol.length)return win(key,p);fb(key,false,`${r} von ${p.sol.length} Schritten sind richtig zugeordnet.`)},
+ coef(p,key){const st=coefState(p,key);let r=0,t=0,cut=false;for(const sd of ['l','r'])p[sd].forEach((x,i)=>{if(x.fixed)return;t++;const v=st[sd][i],num=v===''||v==null?NaN:+v;if(num===x.sol)r++;else if(x.sol===0&&num>0)cut=true});if(r===t)return win(key,p);fb(key,false,`${r} von ${t} Zahlen stimmen.`+(p.mode==='step'&&cut?' Kürzt weiter: Was links und rechts steht, wird verrechnet.':''))},
+ tab(p,key){const v=S.tab[key]||{},ok={};let r=0,t=0,half='';p.sol.forEach((row,i)=>{const got=row.map((_,j)=>{const x=v[i+'-'+j];return x===''||x==null?0:+x});row.forEach((s,j)=>{t++;ok[i+'-'+j]=got[j]===s;if(got[j]===s)r++});if(p.half[i]&&got.join()===p.half[i])half=plain(p.rows[i])});S.tabOk[key]=ok;if(r===t)return win(key,p);fb(key,false,half?`Die Zeile „${half}“ stimmt pro Pyruvat. Gefragt ist aber pro Glukose.`:`${r} von ${t} Feldern stimmen. Falsche Felder sind rot markiert.`)},
+ key(p,key){const v=S.key[key]||'';if(v===p.sol)return win(key,p);fb(key,false,p.msgs[v]||'Falscher Code. Der Tresor bleibt zu.')},
+ pipe(p,key){const v=S.pipe[key]||[];if(p.sol.some((_,i)=>!v[i]||v[i][0]===''||v[i][1]===''))return fb(key,false,'Füllt zuerst alle Felder aus.');const r=p.sol.filter((s,i)=>+v[i][0]===s[0]&&+v[i][1]===s[1]).length;if(r===p.sol.length)return win(key,p);fb(key,false,`${r} von ${p.sol.length} Stufen stimmen (Teilschritt und Ort).`)}
+};
+
+/* ---------- Ansichten ---------- */
+function brief(){return `<section class="brief"><div>
+ <h1>Notstrom in der Muskelzelle</h1>
+ <p class="lead">Kilometer 32 beim Marathon. Ihr wurdet auf Nanogröße geschrumpft und steckt in einer Muskelzelle im Oberschenkel einer Läuferin. Plötzlich heult der Alarm.</p>
+ <dl class="diag" aria-label="Zelldiagnose"><div><dt>ATP-Vorrat</dt><dd class="r">kritisch</dd></div><div><dt>Atmungskette</dt><dd class="g">bereit</dd></div><div><dt>Citratzyklus</dt><dd class="g">bereit</dd></div><div><dt>Pyruvat-Zufuhr</dt><dd class="r">0</dd></div><div><dt>Notverriegelung</dt><dd class="r">aktiv</dd></div></dl>
+ <p>Die Mitochondrien sind einsatzbereit, aber es kommt kein Nachschub an. Ihr kennt die Energiegewinnung bisher von hinten: Atmungskette, Citratzyklus. Heute fehlt der Anfang. Bringt sie wieder in Gang, von der Glukose bis zum ATP. Erst dann öffnet sich der Ausgang.</p>
+ </div><div class="panel"><h2>So läuft die Mission</h2><ul class="rules"><li>Sieben Schleusen mit je einem Rätsel. Die Karte oben zeigt euren Weg durch die Zelle.</li><li>Heft und Buch sind erlaubt.</li><li>An jeder Schleuse gibt es zwei Tipps. Jeder Tipp kostet 2 Minuten Strafzeit.</li><li>Euer Fortschritt bleibt auf diesem Gerät gespeichert, auch wenn ihr die Seite neu ladet.</li></ul>
+ <label for="team">Teamname</label><input id="team" maxlength="40" autocomplete="off" placeholder="z. B. Team Cristae" value="${esc(S.team)}">
+ <button class="go big" data-act="start">Mission starten</button></div></section>`}
+
+function part(p,key){
+ const d=!!S.done[key],f=S.fb[key];
+ return `<div class="part${d?' ok':''}" id="p-${key}"><h3>${p.h}${d?'<span class="tag">gelöst</span>':''}</h3>${p.task&&!d?`<p class="task">${p.task}</p>`:''}${UI[p.type](p,key,d)}${f?`<p class="fb ${f.ok?'yes':'no'}" role="status">${f.t}</p>`:''}</div>`;
+}
+function station(n){
+ const st=ST[n],h=S.hints[n]||0,open=stDone(n);
+ let parts='';
+ for(const p of st.parts){parts+=part(p,n+p.k);if(!S.done[n+p.k])break}
+ const hintBtn=!open&&h<st.hints.length?`<button class="ghost" data-act="hint" data-n="${n}">Tipp ${h+1} ansehen (+2 Minuten)</button>`:h===0&&open?'<p class="mute">Ohne Tipps geschafft.</p>':'';
+ return `<section class="st"><div class="side">
+  <h2>Schleuse ${n}: ${st.t}</h2>
+  <p class="where"><span class="zd ${st.zc}"></span>${st.z}</p>
+  <div class="radio"><h3>Funkspruch</h3><p>${st.radio}</p></div>
+  ${st.data?`<div class="dat"><h3>Datenkarte</h3><p>${st.data}</p></div>`:''}
+  <div class="hints"><h3>Tipps</h3>${st.hints.slice(0,h).map((t,i)=>`<p class="hint"><b>Tipp ${i+1}:</b> ${t}</p>`).join('')}${hintBtn}</div>
+ </div><div class="work">${parts}${open?`<div class="open" id="open-${n}"><p><b>Schleuse ${n} ist offen.</b> ${n<7?'Weiter zur nächsten Schleuse.':'Der Ausgang liegt vor euch.'}</p><button class="go" data-act="next" data-n="${n}">${n<7?'Weiter zu Schleuse '+(n+1):'Ausgang öffnen'}</button></div>`:''}</div></section>`;
+}
+function sumTable(){return `<div class="scroll"><table class="sumt stack"><thead><tr><th>Teilschritt</th><th>Ort</th><th>Bilanz pro Glukosemolekül</th></tr></thead><tbody>${SUM.map(r=>`<tr><td data-l="Teilschritt"><b>${r[0]}</b></td><td data-l="Ort">${r[1]}</td><td data-l="Bilanz">${r[2]}</td></tr>`).join('')}</tbody></table></div>`}
+function finale(){
+ return `<section><div class="finhead"><div><h1>Notverriegelung aufgehoben</h1><p class="lead">${S.team?`Team <b>${esc(S.team)}</b> hat`:'Ihr habt'} die Energieversorgung der Muskelzelle wieder in Gang gebracht. Die Läuferin schafft die letzten zehn Kilometer.</p></div>
+ <div class="score"><div><span>Gesamtzeit</span><b>${fmt(elapsed())}</b></div><div><span>Tipps</span><b>${hintCount()}</b></div><div><span>davon Strafzeit</span><b>${fmt(S.pen)}</b></div></div></div>
+ <div class="part"><h3>38 ATP aus einem Glukosemolekül</h3>${atpGrid()}</div>
+ <div class="part"><h3>Sicherung: Zellatmung pro Glukosemolekül</h3>${sumTable()}<p class="eqbig">${C6}H<sub>12</sub>O<sub>6</sub> + 6 ${O2} → 6 ${CO2} + 6 ${H2O}, dabei entstehen 38 ATP</p><p class="note">ATP-Werte nach Bioskop. In anderen Fachbüchern stehen teilweise andere Werte.</p></div>
+ <div class="row"><button class="go" data-act="copy">Sicherung kopieren</button><button class="ghost" data-act="reset">Neues Spiel starten</button></div></section>`;
+}
+function renderTL(){
+ const on=location.hash==='#lehrkraft',t=$('tl');t.hidden=!on;if(!on)return;
+ t.innerHTML=`<div class="tlin"><div class="tlh"><h2>Lösungen für die Lehrkraft</h2><button class="ghost" data-act="tl-close">Schließen</button></div>
+ <p>Diese Ansicht erscheint nur mit <code>#lehrkraft</code> am Ende der Adresse. „Hierhin springen“ markiert alle vorherigen Schleusen als gelöst, zum Beispiel für eine Vorführung am Beamer.</p>
+ <ol class="sols">${ST.slice(1).map((st,i)=>`<li><div><b>Schleuse ${i+1}: ${st.t}</b><p>${esc(st.sol)}</p></div><button class="ghost" data-act="jump" data-n="${i+1}">Hierhin springen</button></li>`).join('')}</ol>
+ <div class="row"><button class="ghost" data-act="jump" data-n="8">Zum Abschlussbildschirm</button><button class="ghost" data-act="reset">Fortschritt auf diesem Gerät löschen</button></div></div>`;
+}
+
+/* ---------- Karte ---------- */
+const mapBox=$('map'),svg=$('mapSvg');
+const PTS=[[.07,.55],[.19,.3],[.3,.7],[.41,.33],[.63,.62],[.8,.3],[.955,.6]];
+function drawMap(){
+ const W=mapBox.clientWidth,H=mapBox.clientHeight;if(!W||!H)return;
+ const sm=W<600,r=sm?12:16,started=!!S.startedAt,cur=started?maxOpen():1;
+ let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,f=x=>x.toFixed(1);
+ const cx=.725*W,cy=.54*H,rx=.205*W,ry=.4*H,mx=.07*W,P=PTS.map(([x,y])=>[x*W,y*H]);
+ let o=`<defs><radialGradient id="gc" cx="35%" cy="50%" r="65%"><stop offset="0" stop-color="#38d3aa" stop-opacity=".2"/><stop offset="1" stop-color="#38d3aa" stop-opacity=".03"/></radialGradient><radialGradient id="gm" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#6e2618"/><stop offset="1" stop-color="#3d150f"/></radialGradient><clipPath id="ci"><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx-7)}" ry="${f(ry-7)}"/></clipPath></defs>`;
+ o+=`<rect width="${W}" height="${H}" fill="url(#gc)"/><rect width="${f(mx)}" height="${H}" fill="#080c11"/>`;
+ for(let i=0;i<46;i++)o+=`<circle cx="${f((.1+rnd()*.44)*W)}" cy="${f(rnd()*H)}" r="${f(1+rnd()*2.2)}" fill="#38d3aa" opacity="${(.12+rnd()*.25).toFixed(2)}"/>`;
+ let d1='',d2='';for(let y=-6;y<=H+6;y+=6){const dx=Math.sin(y/13)*2.5;d1+=(d1?'L':'M')+f(mx-5+dx)+' '+y;d2+=(d2?'L':'M')+f(mx+5+dx)+' '+y}
+ o+=`<path d="${d1}" fill="none" stroke="#38d3aa" stroke-width="2.5" opacity=".75"/><path d="${d2}" fill="none" stroke="#38d3aa" stroke-width="2.5" opacity=".75"/>`;
+ o+=`<ellipse cx="${f(cx+4)}" cy="${f(cy+6)}" rx="${f(rx)}" ry="${f(ry)}" fill="#000" opacity=".4"/><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="#2a120e" stroke="#ff9478" stroke-width="2.5"/><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx-8.5)}" ry="${f(ry-8.5)}" fill="url(#gm)" stroke="#ff6b4a" stroke-width="3"/>`;
+ let cr='';const nC=7,x0=cx-rx+8,span=2*(rx-8);
+ for(let k=1;k<nC;k++){const x=x0+k*span/nC,w=Math.max(7,span/nC*.36),len=(ry-8)*1.2,y=k%2?cy-ry-2:cy+ry+2-len;cr+=`<rect x="${f(x-w/2)}" y="${f(y)}" width="${f(w)}" height="${f(len)}" rx="${f(w/2)}" fill="#2a120e" stroke="#ff6b4a" stroke-width="3"/>`}
+ for(let i=0;i<18;i++){const a=rnd()*6.283,q=Math.sqrt(rnd())*.8;cr+=`<circle cx="${f(cx+Math.cos(a)*q*(rx-10))}" cy="${f(cy+Math.sin(a)*q*(ry-10))}" r="${f(1.2+rnd()*1.6)}" fill="#ffb199" opacity=".35"/>`}
+ o+=`<g clip-path="url(#ci)">${cr}</g>`;
+ for(let i=0;i<6;i++){const[x1,y1]=P[i],[x2,y2]=P[i+1],dn=started&&stDone(i+1),qy=(y1+y2)/2+(i%2?-.12:.12)*H;o+=`<path d="M${f(x1)} ${f(y1)}Q${f((x1+x2)/2)} ${f(qy)} ${f(x2)} ${f(y2)}" fill="none" stroke="${dn?'#38d3aa':'#6b7c8a'}" stroke-width="${dn?4:2}" stroke-linecap="round"${dn?'':' stroke-dasharray="2 7"'}/>`}
+ if(!sm)o+=`<text class="lbl" x="${f(.3*W)}" y="20" text-anchor="middle">Cytoplasma</text><text class="lbl" x="${f(cx)}" y="${f(Math.max(16,cy-ry-8))}" text-anchor="middle">Mitochondrium</text><text class="lbl" x="${f(mx+10)}" y="${f(H-10)}">Zellmembran</text>`;
+ o+=`<text class="lbl" x="${f(W-6)}" y="${f(P[6][1]+r+18)}" text-anchor="end">Ausgang</text>`;
+ P.forEach(([x,y],i)=>{const k=i+1,dn=started&&stDone(k),isC=k===cur,can=started&&k<=cur,vw=started&&S.view===k;
+  o+=`<g${can?` class="can" data-act="goto" data-n="${k}" role="button" tabindex="0" aria-label="Schleuse ${k} anzeigen"`:''}>`;
+  if(isC)o+=`<circle class="pulse" cx="${f(x)}" cy="${f(y)}" r="${r+6}" fill="none" stroke="#ffd23f" stroke-width="2.5"/>`;
+  if(vw)o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${r+5}" fill="none" stroke="#eaf1f5" stroke-width="2"/>`;
+  o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${dn?'#38d3aa':isC?'#2a2307':'#141d26'}" stroke="${dn?'#38d3aa':isC?'#ffd23f':'#4a5a68'}" stroke-width="2.5"/><text class="nt" x="${f(x)}" y="${f(y+5)}" text-anchor="middle" fill="${dn?'#05211a':isC?'#ffd23f':'#8da0b0'}">${dn?'✓':k}</text></g>`;
+ });
+ if(cur<=7){const[x,y]=P[cur-1],hy=y-r-14;let hp='';for(let j=0;j<6;j++){const a=Math.PI/3*j+Math.PI/6;hp+=(j?'L':'M')+f(x+8*Math.cos(a))+' '+f(hy+8*Math.sin(a))}o+=`<path d="${hp}Z" fill="#ffd23f" stroke="#0a1118" stroke-width="2"/>`}
+ svg.innerHTML=o;
+}
+
+/* ---------- Ablauf ---------- */
+function top(){
+ $('sTeam').textContent=S.team||'–';$('sProg').textContent=(maxOpen()-1)+'/7';
+ $('sTime').textContent=S.startedAt?fmt(elapsed()):'--:--';$('sHint').textContent=hintCount();
+ $('lamp').className=S.finishedAt?'safe':'';
+}
+function render(){
+ if(S.startedAt&&(S.view<1||S.view>maxOpen()))S.view=Math.min(Math.max(S.view,1),maxOpen());
+ $('main').innerHTML=!S.startedAt?brief():S.view>=8?finale():station(S.view);
+ top();drawMap();renderTL();
+ if(scrollId){const el=$(scrollId);scrollId=null;if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
+}
+function jump(n){
+ if(!S.startedAt)S.startedAt=Date.now();
+ for(let k=1;k<=7;k++)for(const p of ST[k].parts){const key=k+p.k;if(k<n){S.done[key]=true;fb(key,true,p.ok)}else{delete S.done[key];delete S.fb[key]}}
+ S.finishedAt=n>=8?Date.now():0;S.view=n;location.hash='';
+}
+function copySum(el){
+ const t=['Zellatmung pro Glukosemolekül',...SUM.map(r=>`${r[0]} (${r[1]}): ${plain(r[2])}`),'ATP: 4 (direkt in Glykolyse und Citratzyklus) + 4 (aus FADH2) + 30 (aus NADH+H+) = 38 ATP','Summengleichung: C6H12O6 + 6 O2 → 6 CO2 + 6 H2O'].join('\n');
+ try{navigator.clipboard.writeText(t).then(()=>{el.textContent='Kopiert'},()=>{el.textContent='Kopieren nicht möglich'})}catch(e){el.textContent='Kopieren nicht möglich'}
+}
+function clearFb(key){delete S.fb[key];const f=document.querySelector(`#p-${key} .fb`);if(f)f.remove()}
+
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+ const a=el.dataset.act,key=el.dataset.p,n=+el.dataset.n;
+ switch(a){
+  case 'start':S.team=$('team').value.trim().slice(0,40);S.startedAt=Date.now();S.view=1;break;
+  case 'goto':if(S.startedAt&&n<=maxOpen())S.view=n;break;
+  case 'next':S.view=n+1;window.scrollTo(0,0);break;
+  case 'pick':S.sel[el.dataset.q]=+el.dataset.i;delete S.fb[key];break;
+  case 'check':{const p=findPart(key);CHK[p.type](p,key);break}
+  case 'ord':{const o=S.ord[key]||(S.ord[key]=[]),i=o.indexOf(el.dataset.id);if(i>=0)o.splice(i,1);else o.push(el.dataset.id);delete S.fb[key];break}
+  case 'ord-reset':S.ord[key]=[];delete S.fb[key];break;
+  case 'tool':S.tool=S.tool===el.dataset.id?'':el.dataset.id;break;
+  case 'slot':{if(!S.tool){fb(key,false,'Wählt zuerst oben einen Begleitstoff aus.');break}const sl=S.sl[key]||(S.sl[key]={}),arr=sl[n]||(sl[n]=[]),i=arr.indexOf(S.tool);if(i>=0)arr.splice(i,1);else arr.push(S.tool);if(S.slOk[key])delete S.slOk[key][n];delete S.fb[key];break}
+  case 'slot-rm':{const arr=(S.sl[key]||{})[n]||[],i=arr.indexOf(el.dataset.id);if(i>=0)arr.splice(i,1);if(S.slOk[key])delete S.slOk[key][n];delete S.fb[key];break}
+  case 'lk':{const p=findPart(key),v=S.lock[key]||(S.lock[key]=p.sol.map(()=>0)),i=+el.dataset.i;v[i]=(v[i]+(+el.dataset.d)+10)%10;delete S.fb[key];break}
+  case 'ph':{const v=S.ph[key]||(S.ph[key]=[]);v[+el.dataset.r]=+el.dataset.v;delete S.fb[key];break}
+  case 'cf':{const p=findPart(key),st=coefState(p,key),sd=el.dataset.s,i=+el.dataset.i;st[sd][i]=Math.max(0,Math.min(p.max||9,(+st[sd][i]||0)+(+el.dataset.d)));delete S.fb[key];break}
+  case 'key':{const p=findPart(key),k=el.dataset.k;let v=S.key[key]||'';if(k==='OK'){CHK.key(p,key);break}v=k==='C'?'':(v+k).slice(0,3);S.key[key]=v;delete S.fb[key];break}
+  case 'hint':{const h=S.hints[n]||0;if(h<ST[n].hints.length){S.hints[n]=h+1;S.pen+=PEN}break}
+  case 'copy':copySum(el);return;
+  case 'reset':if(!armed){armed=true;el.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{armed=false;render()},4000);return}armed=false;S=fresh();location.hash='';break;
+  case 'jump':jump(n);break;
+  case 'tl-close':location.hash='';return;
+  default:return;
+ }
+ save();render();
+});
+document.addEventListener('input',e=>{
+ const el=e.target,d=el.dataset;if(!d.in)return;
+ const clean=el.value.replace(/\D/g,'').slice(0,2);if(clean!==el.value)el.value=clean;
+ if(d.in==='cf'){const p=findPart(d.p);coefState(p,d.p)[d.s][+d.i]=clean}
+ else if(d.in==='tb'){(S.tab[d.p]||(S.tab[d.p]={}))[d.k]=clean;if(S.tabOk[d.p])delete S.tabOk[d.p][d.k];el.classList.remove('good','bad')}
+ clearFb(d.p);save();
+});
+document.addEventListener('change',e=>{
+ const el=e.target,d=el.dataset;if(d.in!=='pp')return;
+ const p=findPart(d.p),v=S.pipe[d.p]||(S.pipe[d.p]=p.sol.map(()=>['','']));v[+d.i][+d.j]=el.value;clearFb(d.p);save();
+});
+document.addEventListener('keydown',e=>{
+ const t=e.target;
+ if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName!=='BUTTON'){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+ if(e.key==='Enter'&&t.id==='team'){e.preventDefault();const b=document.querySelector('[data-act="start"]');if(b)b.click()}
+});
+window.addEventListener('hashchange',renderTL);
+const ro=new ResizeObserver(drawMap);ro.observe(mapBox);
+setInterval(()=>{if(S.startedAt&&!S.finishedAt)$('sTime').textContent=fmt(elapsed())},1000);
+
+function boot(d){S=d&&d.v===1?Object.assign(fresh(),d):(load()||fresh());render()}
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
