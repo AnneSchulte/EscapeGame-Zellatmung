@@ -188,9 +188,18 @@ label{display:block;font-weight:700;margin-bottom:6px}
 .ua{background:var(--atp)}
 .uf{background:var(--mi)}
 .un{background:var(--nad)}
+.uo{border:2px dashed var(--nad)}
+.leg li .u{flex:none}
+.gb{margin-top:22px}
+.yield{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;margin-top:14px}
+.yl{align-self:center;font-weight:700}
+.yi{display:grid;justify-items:center;text-align:center;max-width:9.5em}
+.yi b{font:700 26px/1.1 "Chakra Petch",sans-serif;color:var(--atp)}
+.yi small{font-size:13px;color:var(--mute);line-height:1.25}
+.yp{font:700 22px/1.2 "Chakra Petch",sans-serif;color:var(--mute)}
 .leg{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .leg li{display:flex;align-items:center;gap:10px}
-.leg b{font:700 19px "Chakra Petch",sans-serif;min-width:2ch;text-align:right}
+.leg b{flex:none;font:700 19px "Chakra Petch",sans-serif;min-width:3.2em;text-align:right}
 .open{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 20px;border-radius:16px;background:rgba(56,211,170,.12);border:1px solid var(--cy)}
 .open p{margin:0}
 .finhead{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
@@ -243,6 +252,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=s=>String(s).replace(/<sup>\+<\/sup>/g,'+').replace(/&shy;/g,'').replace(/<[^>]+>/g,'');
 const C6='C<sub>6</sub>',C3='C<sub>3</sub>',NADp='NAD<sup>+</sup>',NADH='NADH+H<sup>+</sup>',H2O='H<sub>2</sub>O',CO2='CO<sub>2</sub>',FADH2='FADH<sub>2</sub>',PI='P<sub>i</sub>',O2='O<sub>2</sub>';
+const nh=n=>`${n} NADH+${n}H<sup>+</sup>`;
 
 const ST=[null,
 {t:'Glukose an Bord',z:'Zellmembran',zc:'',
@@ -276,7 +286,7 @@ const ST=[null,
   {k:'a',type:'slots',h:'Begleitstoffe zuordnen',task:'Wählt einen Begleitstoff und tippt dann auf jeden Reaktionspfeil, an dem er beteiligt ist. Ein Pfeil kann mehrere Begleitstoffe haben oder gar keinen. Tippt ihr einen gesetzten Begleitstoff an, verschwindet er wieder.',
    tokens:[
     {id:'atpin',h:'ATP → ADP',d:'ATP wird verbraucht'},
-    {id:'atppi',h:`ADP + ${PI} → ATP`,d:'ATP aus freiem Phosphat'},
+    {id:'atppi',h:`ADP + ${PI} → ATP + ${H2O}`,d:'ATP aus freiem Phosphat, Wasser wird frei'},
     {id:'atp',h:'ADP → ATP',d:'ohne freies Phosphat'},
     {id:'nad',h:`${NADp} → ${NADH}`,d:'Wasserstoff wird übertragen'},
     {id:'wp',h:`+ ${H2O}`,d:'Wasser wird verbraucht'},
@@ -303,7 +313,7 @@ const ST=[null,
    msgs:{'2211':`Fast. Was gilt nach der Spaltung in zwei ${C3}-Körper für alle folgenden Schritte?`,'2212':'ATP und NADH+H<sup>+</sup>: Denkt an das „× 2“ ab Schritt 4.','2221':'Zählt noch einmal, wie viele Pyruvat am Ende entstehen und wie oft die Schritte 4 bis 6 ablaufen.','2222':'ATP gebildet: Es gibt zwei Schritte, in denen ATP entsteht, und beide laufen doppelt ab.'},
    ok:'Klick. Schleuse 3 ist entriegelt.'}],
  hints:[`Die Spaltung (Schritt 3) braucht keinen Begleitstoff. Schritt 4 braucht drei: Wasser wird verbraucht, ${NADp} wird reduziert, und ATP entsteht aus ADP und freiem Phosphat.`,'Im letzten Schritt bringt das PEP seine Phosphatgruppe selbst mit. Ab Schritt 4 läuft alles doppelt, und das gilt auch für den Code.'],
- sol:'1: ATP → ADP. 2: ATP → ADP. 3: nichts. 4: + H2O, NAD+ → NADH+H+, ADP + Pi → ATP, × 2. 5: − H2O, × 2. 6: ADP → ATP, × 2. Code 2-4-2-2.'},
+ sol:'1: ATP → ADP. 2: ATP → ADP. 3: nichts. 4: + H2O, NAD+ → NADH+H+, ADP + Pi → ATP + H2O, × 2. 5: − H2O, × 2. 6: ADP → ATP, × 2. Code 2-4-2-2.'},
 
 {t:'Investieren und kassieren',z:'Cytoplasma',zc:'',
  radio:'Die Zellleitung zweifelt: Warum steckt die Zelle erst ATP in die Glykolyse, wenn ihr das ATP doch gerade ausgeht? Rechnet ihr vor, dass sich das lohnt.',
@@ -317,63 +327,74 @@ const ST=[null,
    ok:'Genau: Die Phosphatgruppe aus der Investition wird zurückgegeben.'},
   {k:'c',type:'coef',mode:'step',max:6,h:'Bilanz der Glykolyse',task:'Das System hat die Begleitstoffe aller sechs Schritte zusammengezählt. Kürzt diese Bilanz: Was auf beiden Seiten steht, wird verrechnet. Ganz weggekürzte Stoffe stellt ihr auf 0.',
    l:[{h:'Glukose',sol:1,fixed:1},{h:NADp,sol:2,init:2},{h:'ADP',sol:2,init:4},{h:PI,sol:2,init:2},{h:'ATP',sol:0,init:2},{h:H2O,sol:0,init:2}],
-   r:[{h:'Pyruvat',sol:2,init:2},{h:NADH,sol:2,init:2},{h:'ATP',sol:2,init:4},{h:'ADP',sol:0,init:2},{h:H2O,sol:0,init:2}],
+   r:[{h:'Pyruvat',sol:2,init:2},{h:NADH,sol:2,init:2},{h:'ATP',sol:2,init:4},{h:'ADP',sol:0,init:2},{h:H2O,sol:2,init:4}],
    ok:'Bilanz gekürzt. Schleuse 4 ist entriegelt.'}],
- hints:[`Die Vorbereitungsphase endet, sobald aus dem ${C6}-Körper zwei ${C3}-Körper geworden sind. Zur Phosphat-Frage: Wann hat das Molekül vorher Phosphatgruppen bekommen?`,'Kürzen: Links stehen 2 ATP, rechts 4 ATP. Netto bleiben rechts 2 ATP übrig. Genauso verrechnet ihr ADP. Wasser steht links und rechts gleich oft und fällt ganz weg.'],
- sol:'Schritte 1–3 Vorbereitung, 4–6 Amortisierung. Das Phosphat stammt vom PEP, ursprünglich von ATP (Aktivierungen). Glukose + 2 NAD+ + 2 ADP + 2 Pi → 2 Pyruvat + 2 NADH+H+ + 2 ATP.'},
+ hints:[`Die Vorbereitungsphase endet, sobald aus dem ${C6}-Körper zwei ${C3}-Körper geworden sind. Zur Phosphat-Frage: Wann hat das Molekül vorher Phosphatgruppen bekommen?`,`Kürzen: Links stehen 2 ATP, rechts 4 ATP. Netto bleiben rechts 2 ATP übrig. Genauso verrechnet ihr ADP und ${H2O}.`],
+ sol:'Schritte 1–3 Vorbereitung, 4–6 Amortisierung. Das Phosphat stammt vom PEP, ursprünglich von ATP (Aktivierungen). C6H12O6 + 2 NAD+ + 2 ADP + 2 Pi → 2 Pyruvat + 2 NADH+2H+ + 2 ATP + 2 H2O.'},
 
 {t:'Alles mal zwei',z:'Mitochondrienmatrix',zc:'m',
  radio:'Das Pyruvat ist ins Mitochondrium gelangt. Das Matrix-Terminal kennt die Einzelbilanzen aus der letzten Stunde, aber nur pro Pyruvat bzw. pro Acetyl-CoA. Für die Gesamtbilanz braucht es die Werte pro Glukosemolekül.',
- data:`<b>Oxidative Decarboxylierung</b> (pro Pyruvat)<br>Pyruvat + ${NADp} + CoA → Acetyl-CoA + ${NADH} + ${CO2}<br><b>Citratzyklus</b> (pro Acetyl-CoA)<br>Acetyl-CoA + 3 ${NADp} + FAD + ADP + ${PI} + 2 ${H2O} → CoA + 3 ${NADH} + ${FADH2} + ATP + 2 ${CO2}`,
+ data:`<b>Oxidative Decarboxylierung</b> (pro Pyruvat)<br>Pyruvat + CoA-SH + ${NADp} → Acetyl-CoA + ${CO2} + ${NADH}<br><b>Citratzyklus</b> (pro Acetyl-CoA)<br>Acetyl-CoA + 3 ${NADp} + FAD + GDP + ${PI} + 2 ${H2O} → CoA-SH + ${nh(3)} + ${FADH2} + GTP + 2 ${CO2}<br>GTP + ADP → GDP + ATP`,
  parts:[
-  {k:'a',type:'tab',h:'Bilanz pro Glukose',task:'Tragt ein, wie viele Moleküle pro Glukose entstehen. Leere Felder zählen als 0.',
+  {k:'a',type:'tab',h:'Bilanz pro Glukose',task:'Tragt ein, wie viele Moleküle pro Glukose entstehen. GTP zählt ihr in der ATP-Spalte mit, denn es gibt seine Phosphatgruppe an ADP weiter. Leere Felder zählen als 0.',
    rows:['Glykolyse','Oxidative Decarb&shy;oxylierung','Citratzyklus','Summe'],cols:['ATP',NADH,FADH2,CO2],
-   sol:[[2,2,0,0],[0,2,0,2],[2,6,2,4],[4,10,2,6]],half:{1:'0,1,0,1',2:'1,3,1,2'},ok:'Die Tabelle stimmt.'},
+   sol:[[2,2,0,0],[0,2,0,2],[2,6,2,4],[4,10,2,6]],half:{1:'0,1,0,1',2:'1,3,1,2'},
+   msgs:{2:{'0,6,2,4':'Im Citratzyklus fehlt noch etwas: Das GTP wird zu ATP und zählt in der ATP-Spalte mit.'},3:{'2,10,2,6':'In der Summe fehlt noch etwas: Das GTP aus dem Citratzyklus wird zu ATP und zählt in der ATP-Spalte mit.'}},
+   ok:'Die Tabelle stimmt.'},
   {k:'b',type:'mc',h:'C-Körper-Check',
-   qs:[{id:'q51',q:'Die Glukose hatte 6 C-Atome. Wo sind sie nach dem Citratzyklus geblieben?',o:['In den 4 ATP-Molekülen',`In 6 ${CO2}-Molekülen, die die Zelle verlassen`,`In den 10 ${NADH}`,'Im Oxalacetat, das sich in der Matrix anhäuft'],a:1}],
+   qs:[{id:'q51',q:'Die Glukose hatte 6 C-Atome. Wo sind sie nach dem Citratzyklus geblieben?',o:['In den 4 ATP-Molekülen',`In 6 ${CO2}-Molekülen, die die Zelle verlassen`,`In den ${nh(10)}`,'Im Oxalacetat, das sich in der Matrix anhäuft'],a:1}],
    ok:`Richtig: 6 C-Atome, 6 ${CO2}. Schleuse 5 ist entriegelt.`}],
  hints:['Aus einer Glukose entstehen zwei Pyruvat. Oxidative Decarboxylierung und Citratzyklus laufen pro Glukose also zweimal ab.',`Kontrolle über die C-Atome: Die Glukose hat 6, und die Glykolyse setzt noch kein ${CO2} frei. Die ${CO2}-Spalte muss zusammen 6 ergeben.`],
- sol:'ATP / NADH+H+ / FADH2 / CO2 pro Glukose: Glykolyse 2/2/0/0, oxidative Decarboxylierung 0/2/0/2, Citratzyklus 2/6/2/4, Summe 4/10/2/6. Die C-Atome stecken in 6 CO2.'},
+ sol:'ATP / NADH+H+ / FADH2 / CO2 pro Glukose: Glykolyse 2/2/0/0, oxidative Decarboxylierung 0/2/0/2, Citratzyklus 2 (über GTP)/6/2/4, Summe 4/10/2/6. Die C-Atome stecken in 6 CO2.'},
 
 {t:'Der ATP-Tresor',z:'Innere Mitochondrienmembran',zc:'m',
- radio:`In der Matrix stapeln sich die Elektronencarrier: 10 ${NADH} und 2 ${FADH2} pro Glukose. Jetzt ist die Atmungskette an der inneren Membran dran. Der Tresor an der ATP-Synthase öffnet sich nur mit der richtigen ATP-Ausbeute.`,
- data:`<b>Umrechnung</b> (Werte nach Bioskop, in anderen Büchern teils anders)<br>1 ${NADH} → 3 ATP<br>1 ${FADH2} → 2 ATP`,
+ radio:`Die Elektronencarrier sind eingesammelt: ${nh(10)} und 2 ${FADH2} pro Glukose. Zwei der ${NADH} stammen allerdings aus der Glykolyse im Cytoplasma. Jetzt sind Atmungskette und ATP-Synthase an der inneren Membran dran. Der Tresor an der ATP-Synthase öffnet sich nur mit der richtigen ATP-Ausbeute.`,
+ data:`<b>Umrechnung</b> (gerundete Werte)<br>1 ${NADH} → 2,5 ATP<br>1 ${FADH2} → 1,5 ATP<br><b>Achtung:</b> ${NADH} kann die innere Mitochondrienmembran nicht passieren. Je nach Transportweg liefern die 2 ${NADH} aus der Glykolyse im Mitochondrium so viel ATP wie ein ${NADH} oder nur so viel wie ein ${FADH2}.`,
  parts:[
   {k:'a',type:'mc',h:'Warum weniger?',
    qs:[{id:'q61',q:`Warum liefert ein ${FADH2} weniger ATP als ein ${NADH}?`,o:[`${FADH2} transportiert nur ein Elektron, ${NADH} dagegen zwei.`,`${FADH2} gibt seine Elektronen erst an Komplex II ab. Komplex II pumpt keine Protonen, also gelangen weniger H<sup>+</sup> in den Intermembranraum.`,`${FADH2} entsteht im Cytoplasma und muss erst ins Mitochondrium gelangen.`,`${FADH2} wird direkt von der ATP-Synthase gespalten.`],a:1}],
    ok:'Richtig. Der Tresor fährt hoch.'},
-  {k:'b',type:'key',h:'Tresorcode',task:'Gebt ein, wie viele ATP insgesamt aus einem Glukosemolekül entstehen, über alle vier Teilschritte.',sol:'38',
-   msgs:{'34':'Fast. Das ist nur das ATP aus der Atmungskette. Es fehlt das ATP, das direkt in Glykolyse und Citratzyklus entsteht.','30':`Das ist nur das ATP aus ${NADH}. Es fehlen ${FADH2} und das direkt gebildete ATP.`,'36':'36 steht in manchen Büchern. Rechnet hier mit den Werten auf der Datenkarte.','32':'So rechnen manche neueren Bücher. Nehmt hier die Werte auf der Datenkarte.','19':'Das ist die Ausbeute für ein Pyruvat, also eine halbe Glukose. Ab der Spaltung läuft alles doppelt.','4':'Das ist nur das direkt gebildete ATP. Die Atmungskette fehlt noch.'},
-   ok:'Tresor offen: 38 ATP pro Glukose. Schleuse 6 ist entriegelt.'}],
- hints:[`${FADH2} gibt seine Elektronen nicht an Komplex I, sondern an Komplex II ab. Pumpt Komplex II Protonen?`,'Rechnung: 10 × 3 ATP + 2 × 2 ATP + das ATP, das direkt in Glykolyse und Citratzyklus entsteht.'],
- sol:'Komplex II pumpt keine Protonen. 10 × 3 + 2 × 2 + 4 = 38 ATP.'},
+  {k:'b',type:'key',h:'Tresorcode',task:'Die ATP-Ausbeute pro Glukose ist keine feste Zahl, sondern eine Spanne. Gebt sie über alle Teilschritte ein: erst den kleinsten, dann den größten Wert.',sol:'3032',len:4,range:1,
+   short:'Der Tresor erwartet vier Ziffern: erst den kleinsten, dann den größten Wert.',
+   msgs:{'2628':'Das ist nur das ATP aus der oxidativen Phosphorylierung. Es fehlt das ATP, das direkt in Glykolyse und Citratzyklus entsteht.','2828':'Das ist nur das ATP aus der oxidativen Phosphorylierung, und es ist nur der Höchstwert. Es fehlt das ATP, das direkt in Glykolyse und Citratzyklus entsteht.','2830':'Fast. Es fehlen noch 2 ATP. Habt ihr das ATP aus der Glykolyse und das GTP aus dem Citratzyklus mitgezählt?','3232':`32 ist der Höchstwert. Was ändert sich, wenn die 2 ${NADH} aus der Glykolyse nur so viel liefern wie ${FADH2}?`,'3030':`30 ist der Mindestwert. Wie viel ATP entsteht, wenn alle ${NADH} 2,5 ATP liefern?`,'3230':'Die Zahlen stimmen, aber andersherum: erst den kleinsten, dann den größten Wert.','2732':`Die 2 ${NADH} aus der Glykolyse gehen nicht verloren. Im ungünstigen Fall liefern sie so viel wie ein ${FADH2}.`,'3638':'So rechnen ältere Bücher, mit 3 bzw. 2 ATP pro Elektronencarrier. Nehmt hier die Werte von der Datenkarte.','3838':'So rechnen ältere Bücher, mit 3 bzw. 2 ATP pro Elektronencarrier. Nehmt hier die Werte von der Datenkarte.'},
+   ok:'Tresor offen: 30 bis 32 ATP pro Glukose. Schleuse 6 ist entriegelt.'}],
+ hints:[`${FADH2} gibt seine Elektronen nicht an Komplex I, sondern an Komplex II ab. Pumpt Komplex II Protonen?`,`Höchstwert: 10 × 2,5 + 2 × 1,5 ATP. Mindestwert: Zwei der ${NADH} zählen nur wie ${FADH2}, also 8 × 2,5 + 4 × 1,5 ATP. Zu beidem kommt das ATP, das direkt in Glykolyse und Citratzyklus entsteht.`],
+ sol:'Komplex II pumpt keine Protonen. Oxidative Phosphorylierung: höchstens 10 × 2,5 + 2 × 1,5 = 28 ATP, mindestens 8 × 2,5 + 4 × 1,5 = 26 ATP. Dazu 2 ATP (Glykolyse) + 2 ATP über GTP (Citratzyklus). Code 30–32 (Eingabe 3032).'},
 
 {t:'Die Gesamtbilanz',z:'Ausgang',zc:'x',
  radio:'Letzte Schleuse. Das System stellt die Gesamtbilanz auf, bevor es den Ausgang freigibt. Achtung: Ihr habt die Zellatmung von hinten nach vorne kennengelernt. Das System will sie in der richtigen Reihenfolge.',
  data:`Pro ${NADH} bzw. ${FADH2} wird an Komplex IV ein halbes ${O2}-Molekül zu Wasser reduziert.`,
  parts:[
-  {k:'a',type:'pipe',h:'Reihenfolge und Ort',task:'Wählt für jede Stufe den Teilschritt und den Ort, an dem er abläuft.',
-   procs:['Atmungskette','Citratzyklus','Glykolyse','Oxidative Decarboxylierung'],places:['Cytoplasma','Mitochondrienmatrix','Innere Mitochondrienmembran'],
-   sol:[[2,0],[3,1],[1,1],[0,2]],ok:'Reihenfolge und Orte stimmen.'},
-  {k:'b',type:'coef',mode:'inp',h:'Summengleichung der Zellatmung',task:'Ergänzt die fehlenden Zahlen pro Glukosemolekül.',
-   l:[{h:`${C6}H<sub>12</sub>O<sub>6</sub>`,sol:1,fixed:1},{h:O2,sol:6}],r:[{h:CO2,sol:6},{h:H2O,sol:6,fixed:1},{h:'ATP',sol:38}],
+  {k:'a',type:'pipe',h:'Reihenfolge und Ort',task:'Wählt für jede der fünf Stufen den Teilschritt und den Ort, an dem er abläuft.',
+   procs:['Atmungskette','Citratzyklus','Glykolyse','Oxidative Decarboxylierung','Oxidative Phosphorylierung'],places:['Cytoplasma','Mitochondrienmatrix','Innere Mitochondrienmembran'],
+   sol:[[2,0],[3,1],[1,1],[0,2],[4,2]],ok:'Reihenfolge und Orte stimmen.'},
+  {k:'b',type:'coef',mode:'inp',h:'Gesamtbilanz der Zellatmung',task:'Ergänzt die fehlenden Zahlen pro Glukosemolekül.',
+   l:[{h:`${C6}H<sub>12</sub>O<sub>6</sub>`,sol:1,fixed:1},{h:O2,sol:6}],r:[{h:CO2,sol:6},{h:H2O,sol:6,fixed:1}],
    ok:'Die Gleichung ist vollständig.'},
   {k:'c',type:'mc',h:'Letzte Frage',
-   qs:[{id:'q71',q:'Nur 4 der 38 ATP entstehen direkt beim Abbau der Glukose. Worin steckt der größte Teil der Energie, bevor er die Atmungskette erreicht?',o:[`Im ${CO2}, das bei den Decarboxylierungen frei wird`,`In den Reduktionsäquivalenten ${NADH} und ${FADH2}`,'Im Pyruvat, das in der Atmungskette gespalten wird','Im Sauerstoff, der an Komplex IV gebunden wird'],a:1}],
+   qs:[{id:'q71',q:'Nur 4 der 30 bis 32 ATP entstehen direkt in Glykolyse und Citratzyklus. Worin steckt der größte Teil der Energie, bevor er die Atmungskette erreicht?',o:[`Im ${CO2}, das bei den Decarboxylierungen frei wird`,`In den Reduktionsäquivalenten ${NADH} und ${FADH2}`,'Im Pyruvat, das in der Atmungskette gespalten wird','Im Sauerstoff, der an Komplex IV gebunden wird'],a:1}],
    ok:'Richtig. Der Ausgang ist frei!'}],
- hints:['Ihr habt die Zellatmung von hinten gelernt. Jetzt beginnt ihr vorne: bei der Glukose im Cytoplasma.',`Pro Glukose gibt es 12 Reduktionsäquivalente (10 ${NADH} + 2 ${FADH2}). Jedes braucht ein halbes ${O2}.`],
- sol:'Glykolyse (Cytoplasma) → oxidative Decarboxylierung (Matrix) → Citratzyklus (Matrix) → Atmungskette (innere Mitochondrienmembran). C6H12O6 + 6 O2 → 6 CO2 + 6 H2O, 38 ATP. Die Energie steckt in NADH+H+ und FADH2.'}
+ hints:['Ihr habt die Zellatmung von hinten gelernt. Jetzt beginnt ihr vorne: bei der Glukose im Cytoplasma. Ganz am Ende steht die ATP-Bildung an der ATP-Synthase.',`Pro Glukose gibt es 12 Reduktionsäquivalente (${nh(10)} + 2 ${FADH2}). Jedes braucht ein halbes ${O2}.`],
+ sol:'Glykolyse (Cytoplasma) → oxidative Decarboxylierung (Matrix) → Citratzyklus (Matrix) → Atmungskette (innere Mitochondrienmembran) → oxidative Phosphorylierung (innere Mitochondrienmembran). C6H12O6 + 6 O2 → 6 CO2 + 6 H2O. Die Energie steckt in NADH+H+ und FADH2.'}
 ];
 
 const SUM=[
- ['Glykolyse','Cytoplasma',`Glukose + 2 ${NADp} + 2 ADP + 2 ${PI} → 2 Pyruvat + 2 ${NADH} + 2 ATP`],
- ['Oxidative Decarboxylierung (2×)','Mitochondrienmatrix',`2 Pyruvat + 2 ${NADp} + 2 CoA → 2 Acetyl-CoA + 2 ${NADH} + 2 ${CO2}`],
- ['Citratzyklus (2×)','Mitochondrienmatrix',`2 Acetyl-CoA + 6 ${NADp} + 2 FAD + 2 ADP + 2 ${PI} + 4 ${H2O} → 2 CoA + 6 ${NADH} + 2 ${FADH2} + 2 ATP + 4 ${CO2}`],
- ['Atmungskette','Innere Mitochondrienmembran',`10 ${NADH} → 30 ATP und 2 ${FADH2} → 4 ATP; dabei werden 6 ${O2} zu Wasser reduziert`]];
+ ['Glykolyse','Cytoplasma',`${C6}H<sub>12</sub>O<sub>6</sub> + 2 ${NADp} + 2 ADP + 2 ${PI} → 2 Pyruvat + ${nh(2)} + 2 ATP + 2 ${H2O}`],
+ ['Oxidative Decarboxylierung (2×)','Mitochondrienmatrix',`2 Pyruvat + 2 CoA-SH + 2 ${NADp} → 2 Acetyl-CoA + 2 ${CO2} + ${nh(2)}`],
+ ['Citratzyklus (2 Umläufe)','Mitochondrienmatrix',`2 Acetyl-CoA + 6 ${NADp} + 2 FAD + 2 GDP + 2 ${PI} + 4 ${H2O} → 2 CoA-SH + ${nh(6)} + 2 ${FADH2} + 2 GTP + 4 ${CO2}<br>(GTP + ADP → GDP + ATP)`],
+ ['Atmungskette','Innere Mitochondrienmembran',`${nh(10)} + 2 ${FADH2} + 6 ${O2} → 10 ${NADp} + 2 FAD + 12 ${H2O}`],
+ ['Oxidative Phosphorylierung','Innere Mitochondrienmembran, ATP-Synthase',`26–28 ADP + 26–28 ${PI} → 26–28 ATP + 26–28 ${H2O}`]];
+const YIELD=[[2,'Glykolyse'],[0,'Oxidative Decarboxylierung'],[2,'Citratzyklus'],['26–28','Atmungskette']];
 
-const fresh=()=>({v:1,team:'',startedAt:0,finishedAt:0,view:0,done:{},hints:{},pen:0,sel:{},ord:{},sl:{},slOk:{},lock:{},ph:{},coef:{},tab:{},tabOk:{},key:{},pipe:{},fb:{},tool:''});
+const fresh=()=>({v:2,team:'',startedAt:0,finishedAt:0,view:0,done:{},hints:{},pen:0,sel:{},ord:{},sl:{},slOk:{},lock:{},ph:{},coef:{},tab:{},tabOk:{},key:{},pipe:{},fb:{},tool:''});
 let S=fresh(),scrollId=null,armed=false;
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===1)return Object.assign(fresh(),d)}catch(e){}return null}
+/* Spielstände aus der Fassung mit 38 ATP (v1): geänderte Rätsel zurücksetzen, den Rest behalten */
+function migrate(d){
+ if(!d||(d.v!==1&&d.v!==2))return null;
+ if(d.v===1){for(const k of ['4c','5a','6b','7a','7b'])for(const m of ['done','fb','coef','tab','tabOk','key','pipe'])if(d[m])delete d[m][k];d.finishedAt=0;d.v=2}
+ return Object.assign(fresh(),d);
+}
+function load(){try{return migrate(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const stDone=n=>ST[n].parts.every(p=>S.done[n+p.k]);
 const maxOpen=()=>{for(let n=1;n<=7;n++)if(!stDone(n))return n;return 8};
@@ -437,12 +458,13 @@ function pTab(p,key,d){
  return `<div class="scroll"><table class="bt"><thead><tr><th>pro Glukose</th>${p.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${p.rows.map((r,i)=>`<tr${i===p.rows.length-1?' class="tot"':''}><th scope="row">${r}</th>${p.cols.map((c,j)=>{const k=i+'-'+j;if(d)return `<td><span class="tv">${p.sol[i][j]}</span></td>`;const st=ok[k]===true?' good':ok[k]===false?' bad':'';return `<td><input class="tin${st}" id="tb-${key}-${k}" data-in="tb" data-p="${key}" data-k="${k}" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${esc(v[k]??'')}" aria-label="${plain(r)}: ${plain(c)}"></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`+(d?'':`<div class="row">${btn('Tabelle prüfen',key)}</div>`);
 }
 function atpGrid(){
- const g=[['direkt in Glykolyse und Citratzyklus',4,'ua'],[`Atmungskette, aus 2 ${FADH2}`,4,'uf'],[`Atmungskette, aus 10 ${NADH}`,30,'un']];
- return `<div class="atpg" role="img" aria-label="38 ATP: 4 direkt, 4 aus FADH2, 30 aus NADH+H+">${g.map(([,c,k])=>`<span class="grp">${'<i class="u '+k+'"></i>'.repeat(c)}</span>`).join('')}</div><ul class="leg">${g.map(([l,c,k])=>`<li><i class="u ${k}"></i><b>${c}</b><span>${l}</span></li>`).join('')}</ul>`;
+ const u=(k,c)=>`<i class="u ${k}"></i>`.repeat(c);
+ return `<div class="atpg" role="img" aria-label="30 bis 32 ATP: 2 aus der Glykolyse, 2 aus dem Citratzyklus über GTP, 26 bis 28 aus der oxidativen Phosphorylierung"><span class="grp">${u('ua',2)}</span><span class="grp">${u('uf',2)}</span><span class="grp">${u('un',26)+u('uo',2)}</span></div><ul class="leg"><li><i class="u ua"></i><b>2</b><span>Glykolyse</span></li><li><i class="u uf"></i><b>2</b><span>Citratzyklus, über GTP</span></li><li><i class="u un"></i><b>26–28</b><span>Oxidative Phosphorylierung an der ATP-Synthase</span></li><li><i class="u uo"></i><b></b><span>Die letzten 2 hängen davon ab, auf welchem Weg die ${nh(2)} aus der Glykolyse ins Mitochondrium gelangen.</span></li></ul>`;
 }
 function pKey(p,key,d){
- const v=d?p.sol:(S.key[key]||'');
- return `<div class="safe"><div class="disp${d?' good':''}" aria-live="polite">${v?esc(v):'– –'}</div>${d?'':`<div class="pad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(k=>`<button data-act="key" data-p="${key}" data-k="${k}"${k==='OK'?' class="okk"':''}${k==='C'?' aria-label="Löschen"':''}>${k}</button>`).join('')}</div>`}</div>`+(d?atpGrid():'');
+ const v=d?p.sol:(S.key[key]||''),c=i=>esc(v[i]??'_');
+ const shown=p.range?`${c(0)}${c(1)}–${c(2)}${c(3)}`:v?esc(v):'– –';
+ return `<div class="safe"><div class="disp${d?' good':''}" aria-live="polite">${shown}</div>${d?'':`<div class="pad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(k=>`<button data-act="key" data-p="${key}" data-k="${k}"${k==='OK'?' class="okk"':''}${k==='C'?' aria-label="Löschen"':''}>${k}</button>`).join('')}</div>`}</div>`+(d?atpGrid():'');
 }
 function pPipe(p,key,d){
  const v=S.pipe[key]||p.sol.map(()=>['','']);
@@ -464,9 +486,9 @@ const CHK={
  slots(p,key){const sl=S.sl[key]||{},ok={};let r=0;for(const s of p.steps){ok[s.n]=(sl[s.n]||[]).slice().sort().join()===s.sol.slice().sort().join();if(ok[s.n])r++}S.slOk[key]=ok;if(r===p.steps.length){S.tool='';return win(key,p)}fb(key,false,`${r} von ${p.steps.length} Pfeilen sind vollständig richtig. Grün markierte Pfeile könnt ihr so lassen.`)},
  lock(p,key){const c=(S.lock[key]||p.sol.map(()=>0)).join('');if(c===p.sol.join(''))return win(key,p);fb(key,false,p.msgs[c]||'Das Schloss bleibt zu.')},
  ph(p,key){const v=S.ph[key]||[];if(p.sol.some((_,i)=>v[i]==null))return fb(key,false,'Ordnet zuerst alle Schritte zu.');const r=p.sol.filter((s,i)=>v[i]===s).length;if(r===p.sol.length)return win(key,p);fb(key,false,`${r} von ${p.sol.length} Schritten sind richtig zugeordnet.`)},
- coef(p,key){const st=coefState(p,key);let r=0,t=0,cut=false;for(const sd of ['l','r'])p[sd].forEach((x,i)=>{if(x.fixed)return;t++;const v=st[sd][i],num=v===''||v==null?NaN:+v;if(num===x.sol)r++;else if(x.sol===0&&num>0)cut=true});if(r===t)return win(key,p);fb(key,false,`${r} von ${t} Zahlen stimmen.`+(p.mode==='step'&&cut?' Kürzt weiter: Was links und rechts steht, wird verrechnet.':''))},
- tab(p,key){const v=S.tab[key]||{},ok={};let r=0,t=0,half='';p.sol.forEach((row,i)=>{const got=row.map((_,j)=>{const x=v[i+'-'+j];return x===''||x==null?0:+x});row.forEach((s,j)=>{t++;ok[i+'-'+j]=got[j]===s;if(got[j]===s)r++});if(p.half[i]&&got.join()===p.half[i])half=plain(p.rows[i])});S.tabOk[key]=ok;if(r===t)return win(key,p);fb(key,false,half?`Die Zeile „${half}“ stimmt pro Pyruvat. Gefragt ist aber pro Glukose.`:`${r} von ${t} Feldern stimmen. Falsche Felder sind rot markiert.`)},
- key(p,key){const v=S.key[key]||'';if(v===p.sol)return win(key,p);fb(key,false,p.msgs[v]||'Falscher Code. Der Tresor bleibt zu.')},
+ coef(p,key){const st=coefState(p,key);let r=0,t=0,cut=false;for(const sd of ['l','r'])p[sd].forEach((x,i)=>{if(x.fixed)return;t++;const v=st[sd][i],num=v===''||v==null?NaN:+v;if(num===x.sol)r++;else if(num>x.sol)cut=true});if(r===t)return win(key,p);fb(key,false,`${r} von ${t} Zahlen stimmen.`+(p.mode==='step'&&cut?' Kürzt weiter: Was links und rechts steht, wird verrechnet.':''))},
+ tab(p,key){const v=S.tab[key]||{},ok={};let r=0,t=0,msg='';p.sol.forEach((row,i)=>{const got=row.map((_,j)=>{const x=v[i+'-'+j];return x===''||x==null?0:+x}),g=got.join();row.forEach((s,j)=>{t++;ok[i+'-'+j]=got[j]===s;if(got[j]===s)r++});if(!msg&&p.half[i]===g)msg=`Die Zeile „${plain(p.rows[i])}“ stimmt pro Pyruvat. Gefragt ist aber pro Glukose.`;if(!msg&&p.msgs&&p.msgs[i]&&p.msgs[i][g])msg=p.msgs[i][g]});S.tabOk[key]=ok;if(r===t)return win(key,p);fb(key,false,msg||`${r} von ${t} Feldern stimmen. Falsche Felder sind rot markiert.`)},
+ key(p,key){const v=S.key[key]||'';if(v===p.sol)return win(key,p);if(p.len&&v.length<p.len)return fb(key,false,p.short);fb(key,false,p.msgs[v]||'Falscher Code. Der Tresor bleibt zu.')},
  pipe(p,key){const v=S.pipe[key]||[];if(p.sol.some((_,i)=>!v[i]||v[i][0]===''||v[i][1]===''))return fb(key,false,'Füllt zuerst alle Felder aus.');const r=p.sol.filter((s,i)=>+v[i][0]===s[0]&&+v[i][1]===s[1]).length;if(r===p.sol.length)return win(key,p);fb(key,false,`${r} von ${p.sol.length} Stufen stimmen (Teilschritt und Ort).`)}
 };
 
@@ -501,8 +523,8 @@ function sumTable(){return `<div class="scroll"><table class="sumt stack"><thead
 function finale(){
  return `<section><div class="finhead"><div><h1>Notverriegelung aufgehoben</h1><p class="lead">${S.team?`Team <b>${esc(S.team)}</b> hat`:'Ihr habt'} die Energieversorgung der Muskelzelle wieder in Gang gebracht. Die Läuferin schafft die letzten zehn Kilometer.</p></div>
  <div class="score"><div><span>Gesamtzeit</span><b>${fmt(elapsed())}</b></div><div><span>Tipps</span><b>${hintCount()}</b></div><div><span>davon Strafzeit</span><b>${fmt(S.pen)}</b></div></div></div>
- <div class="part"><h3>38 ATP aus einem Glukosemolekül</h3>${atpGrid()}</div>
- <div class="part"><h3>Sicherung: Zellatmung pro Glukosemolekül</h3>${sumTable()}<p class="eqbig">${C6}H<sub>12</sub>O<sub>6</sub> + 6 ${O2} → 6 ${CO2} + 6 ${H2O}, dabei entstehen 38 ATP</p><p class="note">ATP-Werte nach Bioskop. In anderen Fachbüchern stehen teilweise andere Werte.</p></div>
+ <div class="part"><h3>30 bis 32 ATP aus einem Glukosemolekül</h3>${atpGrid()}</div>
+ <div class="part"><h3>Sicherung: Zellatmung pro Glukosemolekül</h3>${sumTable()}<h3 class="gb">Gesamtbilanz</h3><p class="eqbig">${C6}H<sub>12</sub>O<sub>6</sub> + 6 ${O2} → 6 ${CO2} + 6 ${H2O}</p><div class="yield"><span class="yl">ATP-„Ausbeute“:</span>${YIELD.map(([n,l])=>`<span class="yi"><b>${n}</b><small>${l}</small></span>`).join('<span class="yp">+</span>')}<span class="yp">=</span><span class="yi"><b>30–32</b><small>ATP pro Glukose</small></span></div><p class="note">Die Spanne entsteht, weil die ${nh(2)} aus der Glykolyse je nach Transportweg ins Mitochondrium unterschiedlich viel ATP liefern. Ältere Bücher rechnen mit 3 bzw. 2 ATP pro Elektronencarrier und kommen auf 36 bis 38 ATP.</p></div>
  <div class="row"><button class="go" data-act="copy">Sicherung kopieren</button><button class="ghost" data-act="reset">Neues Spiel starten</button></div></section>`;
 }
 function renderTL(){
@@ -562,7 +584,7 @@ function jump(n){
  S.finishedAt=n>=8?Date.now():0;S.view=n;location.hash='';
 }
 function copySum(el){
- const t=['Zellatmung pro Glukosemolekül',...SUM.map(r=>`${r[0]} (${r[1]}): ${plain(r[2])}`),'ATP: 4 (direkt in Glykolyse und Citratzyklus) + 4 (aus FADH2) + 30 (aus NADH+H+) = 38 ATP','Summengleichung: C6H12O6 + 6 O2 → 6 CO2 + 6 H2O'].join('\n');
+ const t=['Zellatmung pro Glukosemolekül',...SUM.map(r=>`${r[0]} – ${r[1]}: ${plain(r[2].replace('<br>',' '))}`),'Gesamtbilanz: C6H12O6 + 6 O2 → 6 CO2 + 6 H2O','ATP-Ausbeute: '+YIELD.map(([n,l])=>`${n} (${l})`).join(' + ')+' = 30–32 ATP'].join('\n');
  try{navigator.clipboard.writeText(t).then(()=>{el.textContent='Kopiert'},()=>{el.textContent='Kopieren nicht möglich'})}catch(e){el.textContent='Kopieren nicht möglich'}
 }
 function clearFb(key){delete S.fb[key];const f=document.querySelector(`#p-${key} .fb`);if(f)f.remove()}
@@ -584,7 +606,7 @@ document.addEventListener('click',e=>{
   case 'lk':{const p=findPart(key),v=S.lock[key]||(S.lock[key]=p.sol.map(()=>0)),i=+el.dataset.i;v[i]=(v[i]+(+el.dataset.d)+10)%10;delete S.fb[key];break}
   case 'ph':{const v=S.ph[key]||(S.ph[key]=[]);v[+el.dataset.r]=+el.dataset.v;delete S.fb[key];break}
   case 'cf':{const p=findPart(key),st=coefState(p,key),sd=el.dataset.s,i=+el.dataset.i;st[sd][i]=Math.max(0,Math.min(p.max||9,(+st[sd][i]||0)+(+el.dataset.d)));delete S.fb[key];break}
-  case 'key':{const p=findPart(key),k=el.dataset.k;let v=S.key[key]||'';if(k==='OK'){CHK.key(p,key);break}v=k==='C'?'':(v+k).slice(0,3);S.key[key]=v;delete S.fb[key];break}
+  case 'key':{const p=findPart(key),k=el.dataset.k;let v=S.key[key]||'';if(k==='OK'){CHK.key(p,key);break}v=k==='C'?'':(v+k).slice(0,p.len||3);S.key[key]=v;delete S.fb[key];break}
   case 'hint':{const h=S.hints[n]||0;if(h<ST[n].hints.length){S.hints[n]=h+1;S.pen+=PEN}break}
   case 'copy':copySum(el);return;
   case 'reset':if(!armed){armed=true;el.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{armed=false;render()},4000);return}armed=false;S=fresh();location.hash='';break;
@@ -614,7 +636,7 @@ window.addEventListener('hashchange',renderTL);
 const ro=new ResizeObserver(drawMap);ro.observe(mapBox);
 setInterval(()=>{if(S.startedAt&&!S.finishedAt)$('sTime').textContent=fmt(elapsed())},1000);
 
-function boot(d){S=d&&d.v===1?Object.assign(fresh(),d):(load()||fresh());render()}
+function boot(d){S=migrate(d)||load()||fresh();render()}
 window.claude?.hot?.snapshot?.(()=>S);
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??null);
 }
