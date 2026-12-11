@@ -349,7 +349,7 @@ const ST=[null,
 
 {t:'Der ATP-Tresor',z:'Innere Mitochondrienmembran',zc:'m',
  radio:`Die Elektronencarrier sind eingesammelt: ${nh(10)} und 2 ${FADH2} pro Glukose. Jetzt sind Atmungskette und ATP-Synthase an der inneren Membran dran. Der Tresor an der ATP-Synthase öffnet sich nur mit der richtigen ATP-Ausbeute.`,
- data:`<b>Messwert der ATP-Synthase</b><br>Atmungskette und oxidative Phosphorylierung liefern pro Glukose <b>26–28 ATP</b>.`,
+ data:`<b>Messwert der ATP-Synthase</b><br>Die oxidative Phosphorylierung (Atmungskette + Chemiosmose) liefert pro Glukose <b>26–28 ATP</b>.`,
  parts:[
   {k:'a',type:'mc',h:'Warum weniger?',
    qs:[{id:'q61',q:`Warum liefert ein ${FADH2} weniger ATP als ein ${NADH}?`,o:[`${FADH2} transportiert nur ein Elektron, ${NADH} dagegen zwei.`,`${FADH2} gibt seine Elektronen erst an Komplex II ab. Komplex II pumpt keine Protonen, also gelangen weniger H<sup>+</sup> in den Intermembranraum.`,`${FADH2} entsteht im Cytoplasma und muss erst ins Mitochondrium gelangen.`,`${FADH2} wird direkt von der ATP-Synthase gespalten.`],a:1}],
@@ -366,8 +366,8 @@ const ST=[null,
  data:`Pro ${NADH} bzw. ${FADH2} wird an Komplex IV ein halbes ${O2}-Molekül zu Wasser reduziert.`,
  parts:[
   {k:'a',type:'pipe',h:'Reihenfolge und Ort',task:'Wählt für jede der fünf Stufen den Teilschritt und den Ort, an dem er abläuft.',
-   procs:['Atmungskette','Citratzyklus','Glykolyse','Oxidative Decarboxylierung','Oxidative Phosphorylierung'],places:['Cytoplasma','Mitochondrienmatrix','Innere Mitochondrienmembran'],
-   sol:[[2,0],[3,1],[1,1],[0,2],[4,2]],ok:'Reihenfolge und Orte stimmen.'},
+   procs:['Atmungskette','Chemiosmose','Citratzyklus','Glykolyse','Oxidative Decarboxylierung'],places:['Cytoplasma','Mitochondrienmatrix','Innere Mitochondrienmembran'],
+   sol:[[3,0],[4,1],[2,1],[0,2],[1,2]],ok:'Reihenfolge und Orte stimmen.'},
   {k:'b',type:'coef',mode:'inp',h:'Gesamtbilanz der Zellatmung',task:'Ergänzt die fehlenden Zahlen pro Glukosemolekül.',
    l:[{h:`${C6}H<sub>12</sub>O<sub>6</sub>`,sol:1,fixed:1},{h:O2,sol:6}],r:[{h:CO2,sol:6},{h:H2O,sol:6,fixed:1}],
    ok:'Die Gleichung ist vollständig.'},
@@ -375,7 +375,7 @@ const ST=[null,
    qs:[{id:'q71',q:'Nur 4 der 30 bis 32 ATP entstehen direkt in Glykolyse und Citratzyklus. Worin steckt der größte Teil der Energie, bevor er die Atmungskette erreicht?',o:[`Im ${CO2}, das bei den Decarboxylierungen frei wird`,`In den Reduktionsäquivalenten ${NADH} und ${FADH2}`,'Im Pyruvat, das in der Atmungskette gespalten wird','Im Sauerstoff, der an Komplex IV gebunden wird'],a:1}],
    ok:'Richtig. Der Ausgang ist frei!'}],
  hints:['Ihr habt die Zellatmung von hinten gelernt. Jetzt beginnt ihr vorne: bei der Glukose im Cytoplasma. Ganz am Ende steht die ATP-Bildung an der ATP-Synthase.',`Pro Glukose gibt es 12 Reduktionsäquivalente (${nh(10)} + 2 ${FADH2}). Jedes braucht ein halbes ${O2}.`],
- sol:'Glykolyse (Cytoplasma) → oxidative Decarboxylierung (Matrix) → Citratzyklus (Matrix) → Atmungskette (innere Mitochondrienmembran) → oxidative Phosphorylierung (innere Mitochondrienmembran). C6H12O6 + 6 O2 → 6 CO2 + 6 H2O. Die Energie steckt in NADH+H+ und FADH2.'}
+ sol:'Glykolyse (Cytoplasma) → oxidative Decarboxylierung (Matrix) → Citratzyklus (Matrix) → Atmungskette (innere Mitochondrienmembran) → Chemiosmose an der ATP-Synthase (innere Mitochondrienmembran). Atmungskette und Chemiosmose bilden zusammen die oxidative Phosphorylierung. C6H12O6 + 6 O2 → 6 CO2 + 6 H2O. Die Energie steckt in NADH+H+ und FADH2.'}
 ];
 
 const SUM=[
@@ -383,15 +383,18 @@ const SUM=[
  ['Oxidative Decarboxylierung (2×)','Mitochondrienmatrix',`2 Pyruvat + 2 CoA-SH + 2 ${NADp} → 2 Acetyl-CoA + 2 ${CO2} + ${nh(2)}`],
  ['Citratzyklus (2 Umläufe)','Mitochondrienmatrix',`2 Acetyl-CoA + 6 ${NADp} + 2 FAD + 2 GDP + 2 ${PI} + 4 ${H2O} → 2 CoA-SH + ${nh(6)} + 2 ${FADH2} + 2 GTP + 4 ${CO2}<br>(GTP + ADP → GDP + ATP)`],
  ['Atmungskette','Innere Mitochondrienmembran',`${nh(10)} + 2 ${FADH2} + 6 ${O2} → 10 ${NADp} + 2 FAD + 12 ${H2O}`],
- ['Oxidative Phosphorylierung','Innere Mitochondrienmembran, ATP-Synthase',`26–28 ADP + 26–28 ${PI} → 26–28 ATP + 26–28 ${H2O}`]];
-const YIELD=[[2,'Glykolyse'],[0,'Oxidative Decarboxylierung'],[2,'Citratzyklus'],['26–28','Atmungskette']];
+ ['Chemiosmose','Innere Mitochondrienmembran, ATP-Synthase',`26–28 ADP + 26–28 ${PI} → 26–28 ATP + 26–28 ${H2O}`]];
+const OXPHOS='Atmungskette und Chemiosmose bilden zusammen die oxidative Phosphorylierung.';
+const YIELD=[[2,'Glykolyse'],[0,'Oxidative Decarboxylierung'],[2,'Citratzyklus'],['26–28','Oxidative Phosphorylierung']];
 
-const fresh=()=>({v:2,team:'',startedAt:0,finishedAt:0,view:0,done:{},hints:{},pen:0,sel:{},ord:{},sl:{},slOk:{},lock:{},ph:{},coef:{},tab:{},tabOk:{},key:{},pipe:{},fb:{},tool:''});
+const fresh=()=>({v:3,team:'',startedAt:0,finishedAt:0,view:0,done:{},hints:{},pen:0,sel:{},ord:{},sl:{},slOk:{},lock:{},ph:{},coef:{},tab:{},tabOk:{},key:{},pipe:{},fb:{},tool:''});
 let S=fresh(),scrollId=null,armed=false;
 /* Spielstände aus der Fassung mit 38 ATP (v1): geänderte Rätsel zurücksetzen, den Rest behalten */
+/* v2 → v3: In 7a heißt die letzte Stufe jetzt Chemiosmose, die Auswahlliste ist neu sortiert. Angefangene Auswahl verwerfen. */
 function migrate(d){
- if(!d||(d.v!==1&&d.v!==2))return null;
+ if(!d||![1,2,3].includes(d.v))return null;
  if(d.v===1){for(const k of ['4c','5a','6b','7a','7b'])for(const m of ['done','fb','coef','tab','tabOk','key','pipe'])if(d[m])delete d[m][k];d.finishedAt=0;d.v=2}
+ if(d.v===2){if(!(d.done&&d.done['7a'])){if(d.pipe)delete d.pipe['7a'];if(d.fb)delete d.fb['7a']}d.v=3}
  return Object.assign(fresh(),d);
 }
 function load(){try{return migrate(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}return null}
@@ -459,7 +462,7 @@ function pTab(p,key,d){
 }
 function atpGrid(){
  const u=(k,c)=>`<i class="u ${k}"></i>`.repeat(c);
- return `<div class="atpg" role="img" aria-label="30 bis 32 ATP: 2 aus der Glykolyse, 2 aus dem Citratzyklus über GTP, 26 bis 28 aus der oxidativen Phosphorylierung"><span class="grp">${u('ua',2)}</span><span class="grp">${u('uf',2)}</span><span class="grp">${u('un',26)+u('uo',2)}</span></div><ul class="leg"><li><i class="u ua"></i><b>2</b><span>Glykolyse</span></li><li><i class="u uf"></i><b>2</b><span>Citratzyklus, über GTP</span></li><li><i class="u un"></i><b>26–28</b><span>Oxidative Phosphorylierung an der ATP-Synthase</span></li><li><i class="u uo"></i><b></b><span>gestrichelt: der Spielraum zwischen 26 und 28 ATP</span></li></ul>`;
+ return `<div class="atpg" role="img" aria-label="30 bis 32 ATP: 2 aus der Glykolyse, 2 aus dem Citratzyklus über GTP, 26 bis 28 aus der oxidativen Phosphorylierung"><span class="grp">${u('ua',2)}</span><span class="grp">${u('uf',2)}</span><span class="grp">${u('un',26)+u('uo',2)}</span></div><ul class="leg"><li><i class="u ua"></i><b>2</b><span>Glykolyse</span></li><li><i class="u uf"></i><b>2</b><span>Citratzyklus, über GTP</span></li><li><i class="u un"></i><b>26–28</b><span>Oxidative Phosphorylierung (Atmungskette + Chemiosmose)</span></li><li><i class="u uo"></i><b></b><span>gestrichelt: der Spielraum zwischen 26 und 28 ATP</span></li></ul>`;
 }
 function pKey(p,key,d){
  const v=d?p.sol:(S.key[key]||''),c=i=>esc(v[i]??'_');
@@ -524,7 +527,7 @@ function finale(){
  return `<section><div class="finhead"><div><h1>Notverriegelung aufgehoben</h1><p class="lead">${S.team?`Team <b>${esc(S.team)}</b> hat`:'Ihr habt'} die Energieversorgung der Muskelzelle wieder in Gang gebracht. Die Läuferin schafft die letzten zehn Kilometer.</p></div>
  <div class="score"><div><span>Gesamtzeit</span><b>${fmt(elapsed())}</b></div><div><span>Tipps</span><b>${hintCount()}</b></div><div><span>davon Strafzeit</span><b>${fmt(S.pen)}</b></div></div></div>
  <div class="part"><h3>30 bis 32 ATP aus einem Glukosemolekül</h3>${atpGrid()}</div>
- <div class="part"><h3>Sicherung: Zellatmung pro Glukosemolekül</h3>${sumTable()}<h3 class="gb">Gesamtbilanz</h3><p class="eqbig">${C6}H<sub>12</sub>O<sub>6</sub> + 6 ${O2} → 6 ${CO2} + 6 ${H2O}</p><div class="yield"><span class="yl">ATP-„Ausbeute“:</span>${YIELD.map(([n,l])=>`<span class="yi"><b>${n}</b><small>${l}</small></span>`).join('<span class="yp">+</span>')}<span class="yp">=</span><span class="yi"><b>30–32</b><small>ATP pro Glukose</small></span></div><p class="note">Ältere Bücher nennen 36 bis 38 ATP pro Glukose.</p></div>
+ <div class="part"><h3>Sicherung: Zellatmung pro Glukosemolekül</h3>${sumTable()}<p class="note">${OXPHOS}</p><h3 class="gb">Gesamtbilanz</h3><p class="eqbig">${C6}H<sub>12</sub>O<sub>6</sub> + 6 ${O2} → 6 ${CO2} + 6 ${H2O}</p><div class="yield"><span class="yl">ATP-„Ausbeute“:</span>${YIELD.map(([n,l])=>`<span class="yi"><b>${n}</b><small>${l}</small></span>`).join('<span class="yp">+</span>')}<span class="yp">=</span><span class="yi"><b>30–32</b><small>ATP pro Glukose</small></span></div><p class="note">Ältere Bücher nennen 36 bis 38 ATP pro Glukose.</p></div>
  <div class="row"><button class="go" data-act="copy">Sicherung kopieren</button><button class="ghost" data-act="reset">Neues Spiel starten</button></div></section>`;
 }
 function renderTL(){
@@ -584,7 +587,7 @@ function jump(n){
  S.finishedAt=n>=8?Date.now():0;S.view=n;location.hash='';
 }
 function copySum(el){
- const t=['Zellatmung pro Glukosemolekül',...SUM.map(r=>`${r[0]} – ${r[1]}: ${plain(r[2].replace('<br>',' '))}`),'Gesamtbilanz: C6H12O6 + 6 O2 → 6 CO2 + 6 H2O','ATP-Ausbeute: '+YIELD.map(([n,l])=>`${n} (${l})`).join(' + ')+' = 30–32 ATP'].join('\n');
+ const t=['Zellatmung pro Glukosemolekül',...SUM.map(r=>`${r[0]} – ${r[1]}: ${plain(r[2].replace('<br>',' '))}`),OXPHOS,'Gesamtbilanz: C6H12O6 + 6 O2 → 6 CO2 + 6 H2O','ATP-Ausbeute: '+YIELD.map(([n,l])=>`${n} (${l})`).join(' + ')+' = 30–32 ATP'].join('\n');
  try{navigator.clipboard.writeText(t).then(()=>{el.textContent='Kopiert'},()=>{el.textContent='Kopieren nicht möglich'})}catch(e){el.textContent='Kopieren nicht möglich'}
 }
 function clearFb(key){delete S.fb[key];const f=document.querySelector(`#p-${key} .fb`);if(f)f.remove()}
